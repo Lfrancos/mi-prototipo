@@ -1,5 +1,12 @@
-import { Bandeja } from "@/components/bandeja";
+import { Suspense } from "react"
 
-export default function Home() {
-  return <Bandeja />;
+import { Tablero, TableroSegunUrl } from "@/components/tablero/tablero"
+
+export default function PaginaTablero() {
+  // El filtro vive en la URL (?le-toca=andres). Mientras se lee, se muestra el tablero sin filtro.
+  return (
+    <Suspense fallback={<Tablero filtro="todos" />}>
+      <TableroSegunUrl />
+    </Suspense>
+  )
 }

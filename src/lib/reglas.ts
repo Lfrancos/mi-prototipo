@@ -1,7 +1,8 @@
 // Reglas escritas de BRIEF.md, sección 4. Aquí no hay reglas inventadas:
 // lo que el brief marca como SIN REGLA ESCRITA queda en PENDIENTES.
+// Este archivo no usa React: es lógica pura, la misma que usará la base de datos después.
 
-import type { Pedido } from "./datos-ejemplo"
+import type { PedidoCompleto } from "./tablas"
 
 export const TOPE_MILLONES = 20
 
@@ -10,7 +11,13 @@ export const COLA_DOC = "Cola de alistamiento en bodega"
 
 export type Bloque = "andres" | "sandra" | "falta-dato"
 
+/** Ancla de cada regla en la página /reglas. */
+export type ReglaId = "dato-faltante" | "monto" | "cupo" | "cartera" | "plazo" | "hasta-20"
+
 export type Motivo = {
+  regla: ReglaId
+  /** Etiqueta corta para la tarjeta del tablero. */
+  etiqueta: string
   /** Qué regla aplicó, en palabras de la pantalla. */
   texto: string
   /** Detalle con las cifras, si aplica. */
@@ -23,22 +30,23 @@ export type Motivo = {
 export type Estado = "en-plazo" | "paso-24" | "paso-48" | "falta-dato"
 
 export type Clasificado = {
-  pedido: Pedido
+  pedido: PedidoCompleto
   bloque: Bloque
   motivos: Motivo[]
   estado: Estado
 }
 
-const cifra = (n: number) => n.toLocaleString("es-CO", { minimumFractionDigits: 1, maximumFractionDigits: 1 })
+export const cifra = (n: number) =>
+  n.toLocaleString("es-CO", { minimumFractionDigits: 1, maximumFractionDigits: 1 })
 
-export function clasificar(pedido: Pedido, carteraVencida: boolean): Clasificado {
+export function clasificar(pedido: PedidoCompleto): Clasificado {
   // Paso 2: si falta cupo o NIT, ni se aprueba ni se rechaza.
   const faltantes: Motivo[] = []
   if (pedido.cupo === null) {
-    faltantes.push({ texto: "Sin cupo en el maestro de clientes", decide: "regla", fuente: POLITICA })
+    faltantes.push({ regla: "dato-faltante", etiqueta: "Sin cupo", texto: "Sin cupo en el maestro de clientes", decide: "regla", fuente: POLITICA })
   }
   if (!pedido.tieneNit) {
-    faltantes.push({ texto: "Sin NIT en el maestro de clientes", decide: "regla", fuente: POLITICA })
+    faltantes.push({ regla: "dato-faltante", etiqueta: "Sin NIT", texto: "Sin NIT en el maestro de clientes", decide: "regla", fuente: POLITICA })
   }
   if (faltantes.length > 0) {
     return { pedido, bloque: "falta-dato", motivos: faltantes, estado: "falta-dato" }
@@ -50,16 +58,16 @@ export function clasificar(pedido: Pedido, carteraVencida: boolean): Clasificado
 
   const motivosAndres: Motivo[] = []
   if (pedido.valor > TOPE_MILLONES) {
-    motivosAndres.push({ texto: "Vale más de COP 20 millones", detalle: `COP ${cifra(pedido.valor)} millones`, decide: "regla", fuente: POLITICA })
+    motivosAndres.push({ regla: "monto", etiqueta: "Más de 20 M", texto: "Vale más de COP 20 millones", detalle: `COP ${cifra(pedido.valor)} millones`, decide: "regla", fuente: POLITICA })
   }
   if (comprometido > cupo) {
-    motivosAndres.push({ texto: "Se pasa del cupo", detalle: calculoCupo, decide: "regla", fuente: POLITICA })
+    motivosAndres.push({ regla: "cupo", etiqueta: "Se pasa del cupo", texto: "Se pasa del cupo", detalle: calculoCupo, decide: "regla", fuente: POLITICA })
   }
-  if (carteraVencida) {
-    motivosAndres.push({ texto: "Cartera vencida", detalle: "La confirma Sandra Beltrán", decide: "persona", fuente: POLITICA })
+  if (pedido.carteraVencida) {
+    motivosAndres.push({ regla: "cartera", etiqueta: "Cartera vencida", texto: "Cartera vencida", detalle: "La confirma Sandra Beltrán", decide: "persona", fuente: POLITICA })
   }
   if (pedido.plazoDias === null) {
-    motivosAndres.push({ texto: "Sin plazo de crédito en el maestro", decide: "regla", fuente: POLITICA })
+    motivosAndres.push({ regla: "plazo", etiqueta: "Sin plazo", texto: "Sin plazo de crédito en el maestro", decide: "regla", fuente: POLITICA })
   }
 
   const estado: Estado =
@@ -78,6 +86,8 @@ export function clasificar(pedido: Pedido, carteraVencida: boolean): Clasificado
     bloque: "sandra",
     motivos: [
       {
+        regla: "hasta-20",
+        etiqueta: "Hasta 20 M",
         texto: "Hasta COP 20 millones y sin excepciones",
         detalle: `No se pasa del cupo: ${calculoCupo}`,
         decide: "regla",
@@ -98,6 +108,7 @@ export const PENDIENTES: string[] = [
   "Quién le pide el dato que falta al vendedor.",
   "Con qué criterio se rechaza un pedido.",
   "Qué pasa con un pedido rechazado. El prototipo solo cambia su estado.",
+  "Si un pedido rechazado sigue contando como «abierto» para el cupo del cliente. El prototipo no lo cuenta.",
   "Qué pasa a las 24 horas con un pedido al que le falta un dato.",
   "El texto y el canal del mensaje para quien debe aprobar. El borrador es una plantilla provisional.",
   "El orden de la bandeja es una propuesta sin confirmar.",
