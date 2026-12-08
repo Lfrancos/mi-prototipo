@@ -1,27 +1,31 @@
 import type { Metadata } from "next";
-import { Geist, Geist_Mono } from "next/font/google";
+import { Geist_Mono, Schibsted_Grotesk } from "next/font/google";
 import "./globals.css";
 
-const geistSans = Geist({
-  variable: "--font-sans",
+// Letra del design system: Schibsted Grotesk (si no, Arial).
+// Cifras y números de pedido en Geist Mono (si no, Consolas).
+const schibsted = Schibsted_Grotesk({
+  variable: "--font-schibsted",
   subsets: ["latin"],
+  fallback: ["Arial", "sans-serif"],
 });
 
 const geistMono = Geist_Mono({
   variable: "--font-geist-mono",
   subsets: ["latin"],
+  fallback: ["Consolas", "monospace"],
 });
 
 export const metadata: Metadata = {
-  title: "Prototipo de Ferremax",
-  description: "Prototipo de Ferremax en construcción",
+  title: "Bandeja de aprobación de crédito · Ferremax (prototipo)",
+  description: "Prototipo con datos de ejemplo de la bandeja de aprobación de crédito de Ferremax",
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html
       lang="es"
-      className={`${geistSans.variable} ${geistMono.variable} h-full antialiased`}
+      className={`${schibsted.variable} ${geistMono.variable} h-full antialiased`}
     >
       <body className="min-h-full flex flex-col">{children}</body>
     </html>
