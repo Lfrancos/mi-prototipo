@@ -31,6 +31,17 @@ cd mi-prototipo
 
 Cambia `TU-USUARIO` por tu usuario de GitHub.
 
+Luego pásate a la versión de la sesión. Es fija: no cambia aunque el original siga avanzando.
+
+```bash
+git remote add original https://github.com/Lfrancos/mi-prototipo.git
+git fetch original tag sesion-1
+git switch -c mi-trabajo sesion-1
+git push -u origin mi-trabajo
+```
+
+Trabajas en tu rama `mi-trabajo`.
+
 ### 3. Ábrelo
 
 ```bash
