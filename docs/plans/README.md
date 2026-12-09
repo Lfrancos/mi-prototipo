@@ -39,7 +39,7 @@ owner.
 
 | # | Plan | State | Next step |
 |---|------|-------|-----------|
-| 1 | [Días esperando](dias-esperando.md) | 🚧 Fase 1 de 3 publicada 2026-12-09 (PR #5) | Build Phase 2 |
+| 1 | [Días esperando](dias-esperando.md) | 🚧 Fase 1 de 3 publicada 2026-12-09 (PR #5); fase 2 construida 2026-12-09 | Verify Phase 2 |
 
 ## To try
 

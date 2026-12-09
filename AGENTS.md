@@ -23,10 +23,10 @@ Prototipo de un curso: el tablero de aprobación de crédito de Ferremax (empres
 
 ## Reglas críticas
 
-1. **No inventes reglas de negocio.** Solo valen las de `BRIEF.md` sección 4. Lo que el brief marca «SIN REGLA ESCRITA» o «SUPUESTO» se muestra en pantalla como pendiente (`PENDIENTES` en `src/lib/reglas.ts`, página `/reglas`).
+1. **No inventes reglas de negocio.** Solo valen las de `BRIEF.md` sección 4. Una sola no sale de los documentos de la empresa: la marca de 3 días (72 horas), decidida por el dueño el 2026-12-09; el brief y `/reglas` dicen su origen y así debe seguir (`TRES_DIAS` en `src/lib/reglas.ts`). Lo que el brief marca «SIN REGLA ESCRITA» o «SUPUESTO» se muestra en pantalla como pendiente (`PENDIENTES` en `src/lib/reglas.ts`, página `/reglas`).
 2. **La base solo se toca desde el servidor.** La conexión es `base()` en `src/lib/base/conexion.ts` (`server-only`). Se lee en `src/lib/datos.ts` y se escribe solo con las Server Actions de `src/lib/acciones.ts`. Nunca un cliente de Supabase en un componente `"use client"`.
 3. **Los nombres se traducen en un solo lugar.** snake_case (base) ↔ camelCase (código) solo en `src/lib/base/traducir.ts` (`desdeBase`, `haciaBase`). Se usa en `src/lib/datos.ts` y `src/lib/acciones.ts`.
-4. **Un dato vive en una sola tabla.** Para juntar tablas se usa `completar()` de `src/lib/tablas/index.ts` (lo usan `src/lib/datos.ts` y `src/lib/acciones.ts`). El estado de un pedido y a quién le toca no se guardan: se calculan con `src/lib/reglas.ts` y `src/lib/tablero.ts`.
+4. **Un dato vive en una sola tabla.** Para juntar tablas se usa `completar()` de `src/lib/tablas/index.ts` (lo usan `src/lib/datos.ts` y `src/lib/acciones.ts`). El estado de un pedido, a quién le toca y la marca de 3 días no se guardan: se calculan con `src/lib/reglas.ts` y `src/lib/tablero.ts`. Qué hay que hacer con un pedido (escribir, llamar) sale de `hayQueEscribir()` y `hayQueLlamar()` de `src/lib/reglas.ts`, nunca del nombre del estado (D-002 en `docs/decisions/DECISIONS.md`).
 5. **El servidor no confía en la pantalla.** Una acción que decide vuelve a leer la base y revisa las mismas reglas (`decidir()` en `src/lib/acciones.ts` llama a `puedeMover()` de `src/lib/movimientos.ts`).
 6. **Toda acción devuelve `Resultado`** (`{ ok: true }` o `{ ok: false, mensaje }`, con el mensaje en palabras para la persona) y limpia la caché con `updateTag(ETIQUETA_TABLAS)`. Ver las cuatro acciones de `src/lib/acciones.ts`.
 7. **Los id y la fecha de una decisión los pone la base**, no el código (`privado.nuevo_id`, disparador `aprobaciones_fecha` en `supabase/migrations/001_primeras_tablas.sql`).
@@ -40,7 +40,7 @@ Prototipo de un curso: el tablero de aprobación de crédito de Ferremax (empres
 
 ## Pruebas
 
-`npm test` corre las pruebas con el ejecutor que trae Node (`node --test`), sin dependencia instalada. Las pruebas viven junto a la lógica pura, en `src/lib/*.test.ts`, y nunca tocan la base ni la red. `pruebas/preparar.mjs` le enseña a Node a importar sin extensión y el alias `@/`. Hoy hay un archivo: `src/lib/espera.test.ts`. Sin tocar la base se pueden correr `npm test`, `npm run lint` y `npx tsc --noEmit` (los tres pasan, 2026-12-09). La prueba manual del producto está en `BRIEF.md` sección 10.
+`npm test` corre las pruebas con el ejecutor que trae Node (`node --test`), sin dependencia instalada. Las pruebas viven junto a la lógica pura, en `src/lib/*.test.ts`, y nunca tocan la base ni la red. `pruebas/preparar.mjs` le enseña a Node a importar sin extensión y el alias `@/`. Hoy hay tres archivos: `src/lib/espera.test.ts`, `src/lib/reglas.test.ts` y `src/lib/tablero.test.ts`. Los 13 registros de `BRIEF.md` sección 6 están copiados como caso fijo en `src/lib/registros-del-brief.ts`, que solo usan las pruebas; si la tabla del brief cambia, ese archivo cambia con ella. Sin tocar la base se pueden correr `npm test`, `npm run lint` y `npx tsc --noEmit` (los tres pasan, 2026-12-09). La prueba manual del producto está en `BRIEF.md` sección 10.
 
 ## Despliegue
 
@@ -106,9 +106,10 @@ not found in the code: check it. -->
   - Docs check: none: check changed links by hand
 - **Tests:** `src/lib/*.test.ts`, next to the pure logic in
   `src/lib/` (`reglas.ts`, `tablero.ts`, `movimientos.ts`,
-  `nuevo-pedido.ts`, `borrador.ts`, `espera.ts`); only
-  `espera.test.ts` exists so far. Use the expected results of
-  `BRIEF.md` sections 6 and 10 as cases. Seams: the pure functions above
+  `nuevo-pedido.ts`, `borrador.ts`, `espera.ts`); `espera.test.ts`,
+  `reglas.test.ts` and `tablero.test.ts` exist so far. Use the expected
+  results of `BRIEF.md` sections 6 and 10 as cases; the 13 records of
+  section 6 are the fixed fixture in `src/lib/registros-del-brief.ts`. Seams: the pure functions above
   and the translation in `src/lib/base/traducir.ts`. That last seam has
   no test yet and `npm test` cannot load it as it stands: the file
   imports `server-only`, which throws outside Next. Its first test must

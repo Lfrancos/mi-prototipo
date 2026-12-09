@@ -4,7 +4,7 @@
 
 ## El producto
 
-Un prototipo de curso: el tablero de aprobación de crédito de Ferremax S.A.S., una empresa ficticia que distribuye materiales eléctricos. Lo usa una sola persona, Sandra Beltrán (Administración y cartera), para ver qué pedidos a crédito esperan aprobación, a quién le toca cada uno, cuánto lleva esperando (en días y horas) y qué hay que hacer. Fuente: [BRIEF.md](../BRIEF.md), secciones 1 a 3.
+Un prototipo de curso: el tablero de aprobación de crédito de Ferremax S.A.S., una empresa ficticia que distribuye materiales eléctricos. Lo usa una sola persona, Sandra Beltrán (Administración y cartera), para ver qué pedidos a crédito esperan aprobación, a quién le toca cada uno, cuánto lleva esperando (en días y horas) y qué hay que hacer. Lo que cumple 3 días (72 horas) sin decisión se resalta en rojo: es una regla nueva del dueño del caso, no de la política de crédito (BRIEF sección 4). Fuente: [BRIEF.md](../BRIEF.md), secciones 1 a 3.
 
 También es material de clase: los estudiantes hacen su copia del repositorio y parten de una etiqueta fija (`sesion-1`: sin base de datos; `sesion-2`: con base de datos). Fuente: [README.md](../README.md), [GUIA-SESION.md](../GUIA-SESION.md).
 

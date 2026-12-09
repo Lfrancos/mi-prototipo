@@ -94,6 +94,19 @@ De «Cola de alistamiento en bodega»:
 - Entran a la cola los pedidos a crédito ya aprobados que no se han
   despachado ni cancelado. Cada sede tiene su propia cola.
 - La fecha comprometida es la fecha del pedido más 72 horas.
+Regla nueva del caso (NO sale de «Política de aprobación de crédito» ni de
+ningún otro documento de la empresa; la decidió Lorenzo Franco Serna, dueño
+del caso, el 2026-12-09):
+- Marca de 3 días: toda solicitud sin decisión que cumple 72 horas esperando
+  se resalta en el tablero. Con 72 horas exactas ya se resalta; con 71, no.
+- Aplica a todas las que siguen esperando: las que le tocan a Andrés Molina,
+  las que le tocan a Sandra Beltrán o Marcela Ríos y las que tienen un dato
+  faltante. Un pedido aprobado o rechazado nunca se resalta.
+- Solo marca. No cambia qué hay que hacer (siguen las reglas de 24 y 48
+  horas), ni el orden de la bandeja, ni a quién le toca aprobar.
+- No es la «fecha comprometida» de la cola de alistamiento (fecha del pedido
+  más 72 horas). Esa habla de la entrega de un pedido ya aprobado; esta
+  marca cuenta las horas que una solicitud lleva sin decisión.
 De «Design system» (solo lo necesario para la pantalla):
 - Un estado nunca va solo en color: símbolo y palabra («! Vencido»,
   «✓ Aprobado»). «Rechazado» va en negro, no en rojo.
@@ -117,6 +130,9 @@ Estados del pedido (SUPUESTO: los documentos no traen una lista de estados):
 - Esperando aprobación · en plazo (menos de 24 horas)
 - Esperando aprobación · pasó 24 horas
 - Esperando aprobación · pasó 48 horas (solo más de COP 20 millones)
+- Esperando aprobación · pasó 3 días (72 horas o más, cualquier monto; regla
+  nueva del 2026-12-09, ver sección 4). Reemplaza en pantalla a «pasó 24
+  horas» o «pasó 48 horas». En «Falta un dato» se suma a ese estado.
 - Falta un dato (sin cupo o sin NIT)
 - Aprobado → en cola de alistamiento de su sede
 - Rechazado (sale de la bandeja; no pasa nada más)
@@ -140,17 +156,23 @@ E-009  Constructora Ejemplo I   Cali       2,2    10     0      30 d   —    no
 E-010  Minera Ejemplo J         Bogotá    20,0    60     0      45 d   sí   no       12
 E-011  Eléctricos Ejemplo K     Medellín   1,6    10     2      30 d   sí   no       47
 E-012  Industria Ejemplo L      Cali      18,0    50    30      30 d   sí   no        2
+E-013  Minera Ejemplo M         Cali      32,0   100     0      45 d   sí   no       80
+(E-013 se agregó el 2026-12-09 para que la marca de 3 días tenga un ejemplo.)
 
 Resultado esperado con estos datos:
-- Le tocan a Andrés Molina, en este orden: E-004 (monto; pasó 48 horas:
-  llamarlo y avisar al vendedor), E-006 (cartera vencida; pasó 24 horas),
-  E-003 (monto), E-005 (9 + 8 = 17, supera el cupo de 15), E-007 (sin plazo).
+- Le tocan a Andrés Molina, en este orden: E-013 (monto; pasó 3 días: se
+  resalta; como vale más de COP 20 millones y pasó 48 horas: llamarlo y
+  avisar al vendedor), E-004 (monto; pasó 48 horas: llamarlo y avisar al
+  vendedor), E-006 (cartera vencida; pasó 24 horas), E-003 (monto), E-005
+  (9 + 8 = 17, supera el cupo de 15), E-007 (sin plazo).
 - Le tocan a Sandra Beltrán o Marcela Ríos, en este orden: E-011 (pasó 24
   horas), E-002 (pasó 24 horas), E-010, E-001, E-012 (18 + 30 = 48, no supera
   el cupo de 50).
 - Falta un dato: E-008 (sin cupo) y E-009 (sin NIT). No se pueden aprobar ni
   rechazar; la pantalla dice «pedir el dato al vendedor».
   SUPUESTO: van en un bloque aparte, debajo de la bandeja.
+- Se resalta por la marca de 3 días: solo E-013 (80 horas). E-004, con 52
+  horas, no se resalta.
 
 7. LO QUE HACE LA PANTALLA
 - Una sola pantalla: la bandeja, con tres bloques (le toca a Andrés Molina,

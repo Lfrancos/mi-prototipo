@@ -69,7 +69,7 @@ Se conectan por el **id**: el pedido no copia el nombre del cliente, guarda el i
 
 **Se conecta con:** clientes (cada pedido es de un cliente) y aprobaciones (cada pedido tiene cero o una decisión).
 
-Lo que **no** se guarda aquí, a propósito: el estado del pedido, a quién le toca y si pasó 24 o 48 horas. Eso se calcula cada vez con las reglas de [src/lib/reglas.ts](src/lib/reglas.ts). Está bien así: si se guardara, habría que acordarse de actualizarlo cada vez que cambie algo.
+Lo que **no** se guarda aquí, a propósito: el estado del pedido, a quién le toca y si pasó 24 horas, 48 horas o 3 días. Eso se calcula cada vez con las reglas de [src/lib/reglas.ts](src/lib/reglas.ts). Está bien así: si se guardara, habría que acordarse de actualizarlo cada vez que cambie algo.
 
 ### aprobaciones
 

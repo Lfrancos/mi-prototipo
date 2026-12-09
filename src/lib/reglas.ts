@@ -1,5 +1,7 @@
 // Reglas escritas de BRIEF.md, sección 4. Aquí no hay reglas inventadas:
 // lo que el brief marca como SIN REGLA ESCRITA queda en PENDIENTES.
+// Todas salen de los documentos de la empresa, menos una: la marca de 3 días,
+// que decidió Lorenzo Franco Serna el 2026-12-09 (ver TRES_DIAS, más abajo).
 // Este archivo no usa React: es lógica pura, la misma que usará la base de datos después.
 
 import type { PedidoCompleto } from "./tablas"
@@ -8,6 +10,19 @@ export const TOPE_MILLONES = 20
 
 export const POLITICA = "Política de aprobación de crédito"
 export const COLA_DOC = "Cola de alistamiento en bodega"
+
+/**
+ * La marca de 3 días (BRIEF.md sección 4, «Regla nueva del caso»).
+ * No sale de la política de crédito: por eso lleva su propio origen, que /reglas muestra tal cual.
+ * Solo marca: no cambia qué hay que hacer, ni el orden, ni a quién le toca.
+ * No es la «fecha comprometida» de la cola de alistamiento (pedido + 72 horas), que es otra regla.
+ */
+export const TRES_DIAS = {
+  horas: 72,
+  decididaPor: "Lorenzo Franco Serna",
+  fecha: "2026-12-09",
+  origen: "Regla decidida por Lorenzo Franco Serna el 2026-12-09. No sale de la política de crédito original.",
+}
 
 export type Bloque = "andres" | "sandra" | "falta-dato"
 
@@ -27,19 +42,38 @@ export type Motivo = {
   fuente: string
 }
 
-export type Estado = "en-plazo" | "paso-24" | "paso-48" | "falta-dato"
+export type Estado = "en-plazo" | "paso-24" | "paso-48" | "paso-72" | "falta-dato"
 
 export type Clasificado = {
   pedido: PedidoCompleto
   bloque: Bloque
   motivos: Motivo[]
   estado: Estado
+  /** La marca de 3 días: sin decisión y con 72 horas o más. En «falta un dato» se suma al estado; en los demás es el estado «paso-72». */
+  tresDias: boolean
+}
+
+/** A las 24 horas sin respuesta, quien revisa la bandeja le escribe al que debe aprobar. */
+export function hayQueEscribir(pedido: PedidoCompleto) {
+  return pedido.horasEsperando >= 24
+}
+
+/** A las 48 horas, si el pedido vale más de COP 20 millones, se llama a Andrés Molina y se le avisa al vendedor. */
+export function hayQueLlamar(pedido: PedidoCompleto) {
+  return pedido.horasEsperando >= 48 && pedido.valor > TOPE_MILLONES
+}
+
+/** La marca de 3 días: toda solicitud sin decisión que cumple 72 horas. Con 72 exactas ya aplica. */
+function pasoTresDias(pedido: PedidoCompleto) {
+  return pedido.decision === null && pedido.horasEsperando >= TRES_DIAS.horas
 }
 
 export const cifra = (n: number) =>
   n.toLocaleString("es-CO", { minimumFractionDigits: 1, maximumFractionDigits: 1 })
 
 export function clasificar(pedido: PedidoCompleto): Clasificado {
+  const tresDias = pasoTresDias(pedido)
+
   // Paso 2: si falta cupo o NIT, ni se aprueba ni se rechaza.
   const faltantes: Motivo[] = []
   if (pedido.cupo === null) {
@@ -49,7 +83,7 @@ export function clasificar(pedido: PedidoCompleto): Clasificado {
     faltantes.push({ regla: "dato-faltante", etiqueta: "Sin NIT", texto: "Sin NIT en el maestro de clientes", decide: "regla", fuente: POLITICA })
   }
   if (faltantes.length > 0) {
-    return { pedido, bloque: "falta-dato", motivos: faltantes, estado: "falta-dato" }
+    return { pedido, bloque: "falta-dato", motivos: faltantes, estado: "falta-dato", tresDias }
   }
 
   const cupo = pedido.cupo as number
@@ -70,15 +104,18 @@ export function clasificar(pedido: PedidoCompleto): Clasificado {
     motivosAndres.push({ regla: "plazo", etiqueta: "Sin plazo", texto: "Sin plazo de crédito en el maestro", decide: "regla", fuente: POLITICA })
   }
 
-  const estado: Estado =
-    pedido.horasEsperando >= 48 && pedido.valor > TOPE_MILLONES
+  // DECISION D-002: la marca de 3 días reemplaza en pantalla a la de 24 o 48 horas, pero lo que
+  // hay que hacer no sale de este nombre: sale de hayQueEscribir() y hayQueLlamar().
+  const estado: Estado = tresDias
+    ? "paso-72"
+    : hayQueLlamar(pedido)
       ? "paso-48"
-      : pedido.horasEsperando >= 24
+      : hayQueEscribir(pedido)
         ? "paso-24"
         : "en-plazo"
 
   if (motivosAndres.length > 0) {
-    return { pedido, bloque: "andres", motivos: motivosAndres, estado }
+    return { pedido, bloque: "andres", motivos: motivosAndres, estado, tresDias }
   }
 
   return {
@@ -95,6 +132,7 @@ export function clasificar(pedido: PedidoCompleto): Clasificado {
       },
     ],
     estado,
+    tresDias,
   }
 }
 

@@ -340,7 +340,10 @@ function VistaPrevia({ tablas, filas }: { tablas: Tablas; filas: FilasNuevas | n
       <div className={cn("space-y-2 rounded-[4px] border bg-card p-3 shadow-xs", t.responsable === "sandra-marcela" && "bg-mia")}>
         <div className="flex items-start justify-between gap-2">
           <span className="font-mono text-sm font-semibold">{id}</span>
-          <EtiquetaEstado estado={t.estado} corto />
+          <span className="flex flex-wrap justify-end gap-1">
+            <EtiquetaEstado estado={t.estado} corto />
+            {t.tresDias && t.estado !== "paso-72" && <EtiquetaEstado estado="paso-72" corto />}
+          </span>
         </div>
         <div>
           <p className="text-sm leading-snug font-medium">{pedido.cliente}</p>

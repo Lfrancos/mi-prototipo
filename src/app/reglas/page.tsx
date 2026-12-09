@@ -4,7 +4,7 @@
 import type { Metadata } from "next"
 
 import { Avatares, Leyenda, QuienDecide } from "@/components/tablero/marcas"
-import { COLA_DOC, PASOS, PENDIENTES, POLITICA, type Decide, type ReglaId } from "@/lib/reglas"
+import { COLA_DOC, PASOS, PENDIENTES, POLITICA, TRES_DIAS, type Decide, type ReglaId } from "@/lib/reglas"
 import { PERSONAS, type Persona } from "@/lib/tablero"
 import { cn } from "@/lib/utils"
 
@@ -78,7 +78,7 @@ export default function PaginaReglas() {
       </Seccion>
 
       <Seccion id="tiempos" titulo="Tiempos" bajada="Toda solicitud se responde en 24 horas.">
-        <ol className="grid gap-3 md:grid-cols-3">
+        <ol className="grid gap-3 md:grid-cols-2 xl:grid-cols-4">
           <Hito cuando="0 h" titulo="Entra al tablero" texto="Empieza a contar. Estado «○ En plazo»." />
           <Hito
             cuando="24 h"
@@ -92,7 +92,19 @@ export default function PaginaReglas() {
             clase="bg-vencido-fondo text-vencido"
             texto="Solo si vale más de COP 20 millones: se llama a Andrés Molina y se le avisa al vendedor."
           />
+          <Hito
+            id="tres-dias"
+            cuando={`${TRES_DIAS.horas} h`}
+            titulo="!!! Pasó 3 días"
+            clase="bg-vencido-fondo text-vencido"
+            texto="Toda solicitud sin decisión se resalta en el tablero, sin importar a quién le toca. Solo marca: lo que hay que hacer sigue saliendo de las reglas de 24 y 48 horas."
+            origen={TRES_DIAS.origen}
+          />
         </ol>
+        <p className="text-xs text-muted-foreground">
+          La marca de 3 días cuenta las horas que una solicitud lleva sin decisión. No es la «fecha comprometida» de la
+          cola de alistamiento (ver «Después de aprobar»), que es otra regla.
+        </p>
       </Seccion>
 
       <Seccion id="orden" titulo="Orden del tablero">
@@ -197,14 +209,34 @@ function Regla({ id, decide, titulo, children }: { id: ReglaId; decide: Decide; 
   )
 }
 
-function Hito({ cuando, titulo, texto, clase }: { cuando: string; titulo: string; texto: string; clase?: string }) {
+function Hito({
+  id,
+  cuando,
+  titulo,
+  texto,
+  clase,
+  origen,
+}: {
+  id?: string
+  cuando: string
+  titulo: string
+  texto: string
+  clase?: string
+  /** De dónde sale la regla, cuando no es la política de crédito. */
+  origen?: string
+}) {
   return (
-    <li className="space-y-1.5 rounded-[4px] border bg-card p-3 text-sm">
+    <li id={id} className="scroll-mt-24 space-y-1.5 rounded-[4px] border bg-card p-3 text-sm">
       <span className="font-mono text-xs text-muted-foreground">{cuando}</span>
       <p>
         <span className={cn("rounded-[4px] px-1.5 py-0.5 text-xs font-medium", clase ?? "border border-foreground/15")}>{titulo}</span>
       </p>
       <p>{texto}</p>
+      {origen && (
+        <p className="rounded-[4px] border border-dashed border-foreground/30 px-2 py-1 text-xs">
+          {origen}
+        </p>
+      )}
     </li>
   )
 }

@@ -13,6 +13,7 @@ import { textoBorrador } from "@/lib/borrador"
 import { textoEspera } from "@/lib/espera"
 import { millones } from "@/lib/formato"
 import { useAcciones } from "@/lib/memoria"
+import { hayQueEscribir, hayQueLlamar } from "@/lib/reglas"
 import type { Decision, PedidoCompleto } from "@/lib/tablas"
 import { COLUMNAS, RESPONSABLES, tarjetaDe, type Tarjeta } from "@/lib/tablero"
 import { cn } from "@/lib/utils"
@@ -52,6 +53,8 @@ export function DetallePedido({ pedido, Titulo = "h1" }: { pedido: PedidoComplet
         <div className="flex flex-wrap items-center gap-2">
           <span className="font-mono text-sm font-semibold">{pedido.id}</span>
           <EtiquetaEstado estado={t.estado} />
+          {/* En «falta un dato» conserva su etiqueta y suma la de 3 días. */}
+          {t.tresDias && t.estado !== "paso-72" && <EtiquetaEstado estado="paso-72" />}
           <span className="rounded-[4px] border border-dashed border-foreground/30 px-1.5 py-0.5 text-[11px] text-muted-foreground">
             {pedido.origen === "prototipo" ? "creado en el prototipo · guardado en la base" : "datos de ejemplo"}
           </span>
@@ -60,7 +63,7 @@ export function DetallePedido({ pedido, Titulo = "h1" }: { pedido: PedidoComplet
         <p className="flex flex-wrap gap-x-4 gap-y-1 text-sm">
           <Dato etiqueta="Valor" valor={millones(pedido.valor)} mono />
           <Dato etiqueta="Sede" valor={pedido.sede} />
-          <Dato etiqueta="Esperando" valor={textoEspera(pedido.horasEsperando)} mono />
+          <Dato etiqueta="Esperando" valor={textoEspera(pedido.horasEsperando)} mono resaltado={t.tresDias} />
         </p>
       </div>
 
@@ -165,7 +168,7 @@ function QueHacer({
   onEnviado: () => void
   onDecidir: (d: Decision) => void
 }) {
-  const { pedido, columna, estado, responsable } = t
+  const { pedido, columna, responsable } = t
 
   // La decisión se ve recién confirmada por la base: mientras tanto, «guardando».
   if (guardando && (columna === "aprobado" || columna === "rechazado")) {
@@ -212,14 +215,18 @@ function QueHacer({
     )
   }
 
+  // Los pasos salen de las horas y el valor, no del nombre del estado:
+  // la marca de 3 días no cambia qué hay que hacer.
+  const llamar = hayQueLlamar(pedido)
+  const escribir = hayQueEscribir(pedido)
   const pasos: React.ReactNode[] = []
-  if (estado === "paso-48") {
+  if (llamar) {
     pasos.push(<Paso key="48" n={pasos.length + 1} principal>Llamar a Andrés Molina y avisarle al vendedor asignado.</Paso>)
   }
-  if (estado === "paso-24" || estado === "paso-48") {
+  if (escribir) {
     pasos.push(
       <div key="24" className="space-y-2">
-        <Paso n={pasos.length + 1} principal={estado === "paso-24"}>
+        <Paso n={pasos.length + 1} principal={!llamar}>
           Escribirle a {responsable === "andres" ? "Andrés Molina" : "quien debe aprobar"}.{" "}
           {enviado && !guardando && <span className="ml-1 rounded-[4px] bg-aprobado-fondo px-1.5 py-0.5 text-xs text-aprobado">✓ Enviado</span>}
         </Paso>
@@ -352,11 +359,11 @@ function Paso({ n, principal, children }: { n: number; principal?: boolean; chil
   )
 }
 
-function Dato({ etiqueta, valor, mono }: { etiqueta: string; valor: string; mono?: boolean }) {
+function Dato({ etiqueta, valor, mono, resaltado }: { etiqueta: string; valor: string; mono?: boolean; resaltado?: boolean }) {
   return (
     <span>
       <span className="text-muted-foreground">{etiqueta}: </span>
-      <span className={cn("font-medium", mono && "font-mono")}>{valor}</span>
+      <span className={cn("font-medium", mono && "font-mono", resaltado && "font-semibold text-vencido")}>{valor}</span>
     </span>
   )
 }
