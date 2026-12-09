@@ -100,4 +100,6 @@ Then:
 Do not branch for code, build or open a PR. Commit the plan and board
 change on the plan's `docs/<slug>` branch. Final message, short: the phase
 list in one line each, anything parked, and the next step (build Phase 1,
-in a fresh session).
+in a fresh session). Never offer to build in this chat, and do not end
+with a question: in a chat the owner started, run the `wrap` skill and
+end with its closing line.
