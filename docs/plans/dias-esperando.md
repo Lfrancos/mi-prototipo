@@ -1,6 +1,6 @@
 # Días esperando Plan
 
-> **Plan status:** 🚧 In progress — Phase 1 of 3 built 2026-12-09; next: verify Phase 1. All plans: [index](README.md).
+> **Plan status:** 🚧 In progress — Phase 1 of 3 built and verified 2026-12-09 (PASS); next: review loop for Phase 1. All plans: [index](README.md).
 
 ## Overview
 
@@ -159,8 +159,8 @@ None at alignment.
 
 ## Testing Checklist
 
-- [ ] AC-1 La tarjeta muestra «N días · H h», o solo horas con menos de un día
-- [ ] AC-2 El detalle muestra el mismo texto
+- [x] AC-1 La tarjeta muestra «N días · H h», o solo horas con menos de un día
+- [x] AC-2 El detalle muestra el mismo texto
 - [ ] AC-3 Resaltado desde 72 h exactas, como el dibujo
 - [ ] AC-4 Aplica en los tres grupos; nunca en aprobados o rechazados
 - [ ] AC-5 La acción y los botones no cambian
@@ -176,3 +176,4 @@ None at alignment.
 - 2026-12-09 — Entrevista cerrada: 10 decisiones de Lorenzo, 10 criterios. Dos zonas sensibles aprobadas con fecha (reglas de negocio, Decisión 3; migraciones, Decisión 8). Sigue `slice`.
 - 2026-12-09 — Cortado por `slice` en 3 fases: (1) la espera en días y horas, (2) la regla de 3 días y el resaltado, (3) E-013 en la base y documentos al día. Cortes que no eran obvios: el comando de pruebas no es una fase aparte, abre la fase 1 (es pequeño y la fase 1 lo necesita). AC-7 va entero en la fase 2, con los 13 registros del brief, porque la regla solo entra al código cuando está en el brief y un criterio no se parte; AC-8 va con él porque después de la fase 2 la lógica ya da ese orden. AC-5 es un criterio de «no cambia»: se prueba en la fase 2, que es donde aparece el resaltado. La migración queda sola en la fase 3 para que la zona sensible de la base tenga su propia sesión y su propia revisión. Nada estacionado; la fase 3 trae un alto nombrado (C-013 o E-013 ya ocupados en la base real).
 - 2026-12-09 — Fase 1 construida por `build` en la rama `feat/dias-esperando` (sale de `docs/dias-esperando` para traer el plan), en un commit: «Tablero: la espera se lee en días y horas». Antes del cambio los dos criterios fallaban: la tarjeta escribía `{horasEsperando} h` (`src/components/tablero/tablero.tsx`) y el detalle «Esperando: N h» (`src/components/tablero/detalle-pedido.tsx`). Ahora los dos llaman a `textoEspera()` de `src/lib/espera.ts`, el único lugar que arma ese texto. Pruebas agregadas: `src/lib/espera.test.ts`, 4 pruebas (0, 6, 23, 24, 47, 52, 72 y 80 h), vistas fallar primero contra el texto viejo. Resultado completo: `npm test` 4 de 4, `npm run lint` limpio, `npx tsc --noEmit` limpio. `npm run build` no se corrió (lee la base real). Decidido por Claude (técnico): (a) el ejecutor es `node --test`, sin dependencia nueva; `vitest` no hizo falta, porque `pruebas/preparar.mjs` (30 líneas) le enseña a Node a importar sin extensión y el alias `@/`, y ya se comprobó que carga `src/lib/tablero.ts` y `@/lib/movimientos`, que la fase 2 necesita; (b) la función va en un archivo propio, `src/lib/espera.ts`, y no en `reglas.ts`: esta fase no toca la zona sensible de reglas; (c) `npm test` pide Node 22.18 o más nuevo (el README dice 20 para abrir la app; eso no cambia), anotado en `AGENTS.md`. Sin fotos del «antes»: no hay lugar seguro donde abrir la app (AGENTS.md, «Real-app checks»). Sin costuras nuevas ni preguntas abiertas. `AGENTS.md` y `context/` corregidos en el mismo commit (comando de pruebas, `espera.ts`). Qué revisar en la app (solo leer, sin hacer clic en nada que escriba): en el tablero E-004 dice «2 días · 52 h» y E-001 dice «6 h»; el detalle de E-004 dice «Esperando: 2 días · 52 h»; la tabla de `/datos` y el borrador del mensaje siguen en horas. Sigue `verify`.
+- 2026-12-09 — Fase 1 revisada por `verify` en `8e73c2f`: **PASS**. Informe: [docs/testing/reports/2026-12-09-dias-esperando-verify.md](../testing/reports/2026-12-09-dias-esperando-verify.md). AC-1 y AC-2 vistos en la app en local, solo leyendo (AGENTS.md, «Real-app checks»; «Test seams» de este plan): las 9 tarjetas en curso coinciden con las horas de `/datos` (E-004 «2 días · 52 h», E-001 «6 h», «1 día» en E-009 y E-006) y el detalle de E-004 dice «Esperando: 2 días · 52 h», en la página y en la ventana sobre el tablero. Ningún clic que escriba; el registro del servidor solo trae `GET`. `npm test` 4 de 4, `npm run lint` y `npx tsc --noEmit` limpios. Decidido por Claude (técnico): leer páginas en local cuenta como evidencia para estos dos criterios porque son de solo lectura y el adapter y el plan nombran ese camino; un criterio que necesite escribir seguiría bloqueado. Anotado: `next dev` agrega solo un bloque al final de `AGENTS.md`; se deshizo y no entra en esta fase. Los bordes de 24 h exactas y de 72 h o más no existen en los datos reales: los cubren solo las pruebas. Sigue `review-loop`.
