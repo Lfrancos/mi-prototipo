@@ -35,8 +35,8 @@ Luego pásate a la versión de la sesión. Es fija: no cambia aunque el original
 
 ```bash
 git remote add original https://github.com/Lfrancos/mi-prototipo.git
-git fetch original tag sesion-1
-git switch -c mi-trabajo sesion-1
+git fetch original tag sesion-2
+git switch -c mi-trabajo sesion-2
 git push -u origin mi-trabajo
 ```
 
