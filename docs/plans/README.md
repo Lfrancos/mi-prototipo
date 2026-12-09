@@ -39,13 +39,20 @@ owner.
 
 | # | Plan | State | Next step |
 |---|------|-------|-----------|
-| 1 | [Días esperando](dias-esperando.md) | 🚧 Fase 1 de 3 construida, verificada y revisada 2026-12-09 | Ship Phase 1 |
+| 1 | [Días esperando](dias-esperando.md) | 🚧 Fase 1 de 3 publicada 2026-12-09 (PR #5) | Build Phase 2 |
 
 ## To try
 
 One entry per merged piece, with numbered steps the owner can follow in the
 real app. When the owner says he tried one, the entry goes and the plan's
 Phase Log gets a dated "checked by" line.
+
+- **[Días esperando](dias-esperando.md), fase 1: la espera en días y horas** (PR #5, 2026-12-09). Solo mirar; no hace falta tocar ningún botón.
+  1. Abrir https://mi-prototipo.vercel.app. Se entra directo al tablero, como Sandra.
+  2. Buscar la tarjeta E-004 (grupo de Andrés Molina): la espera dice «2 días · 52 h». Antes decía «52 h».
+  3. Buscar la tarjeta E-001: dice «6 h», sin días, porque lleva menos de un día.
+  4. Hacer clic en la tarjeta E-004 para abrir su detalle: dice «Esperando: 2 días · 52 h», lo mismo que la tarjeta.
+  5. Todavía no hay ninguna tarjeta resaltada en rojo: eso llega con las fases 2 y 3.
 
 ## Next
 
