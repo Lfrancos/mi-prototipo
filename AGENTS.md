@@ -45,7 +45,7 @@ No hay pruebas automáticas ni framework de pruebas instalado. Lo único que se 
 ## Despliegue
 
 - Vercel, proyecto `mi-prototipo`, conectado al repositorio de GitHub. Cada push a `main` compila y publica en https://mi-prototipo.vercel.app. No hay `vercel.json` ni CI propio (`.github/` no existe). `main` no tiene protección.
-- Estado al 2026-12-09: el despliegue de `b4301c3` (el primero con base de datos) terminó en **ERROR**; el sitio público sigue sirviendo `31ff433`, la versión sin base. Causa: en Vercel faltan `SUPABASE_URL` y `SUPABASE_SECRET_KEY` (registro de compilación). Hasta que el dueño las agregue, toda compilación en Vercel falla, también la de cada PR.
+- Las dos variables de la base están en Vercel desde el 2026-12-09 (las agregó el dueño). Antes de eso toda compilación fallaba: `npm run build` lee la base al compilar.
 - Solo se encontró una base de datos (la de `.env.local`). No hay base de prueba, ni script de datos de prueba aparte de la migración 001.
 - Las etiquetas `sesion-1` y `sesion-2` son el punto de partida de los estudiantes (README). No se mueven ni se borran.
 
@@ -140,7 +140,7 @@ not found in the code: check it. -->
 - **Production check:** the newest Vercel deployment of project
   `mi-prototipo` for the merged commit must be READY, and
   https://mi-prototipo.vercel.app must answer 200. (As of 2026-12-09 the
-  newest deployment, `b4301c3`, is in ERROR.)
+  first deployment with the database variables set was this change.)
 - **Questions to the owner:** only where the answer changes something
   and the owner can judge it: what users see, a business rule, money,
   risk to real data, a sensitive area, a look before something goes
