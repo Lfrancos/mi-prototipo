@@ -29,6 +29,9 @@ src/
     movimientos.ts     qué se puede arrastrar y a dónde
     nuevo-pedido.ts    validación del formulario
     borrador.ts        la plantilla del mensaje
+    espera.ts          el texto de la espera («2 días · 52 h»); lo usan la tarjeta y el detalle
+    *.test.ts          las pruebas, junto a la lógica que prueban
+pruebas/preparar.mjs   prepara `npm test` (importar sin extensión y el alias `@/`)
 supabase/migrations/   el esquema en SQL: 001 (tablas, candados, datos de ejemplo), 002 (permisos)
 ```
 
@@ -68,6 +71,6 @@ Por el `"use cache"`, `npm run build` también lee la base al compilar.
 
 ## Lo que se sabe que falta
 
-- No hay pruebas automáticas.
+- Las pruebas automáticas apenas empiezan: `npm test` solo cubre el texto de la espera (`src/lib/espera.test.ts`). Las reglas, el tablero y los movimientos todavía no tienen pruebas.
 - «Agregar pedido» con cliente nuevo guarda en dos pasos, no en una sola operación ([DATOS.md](../DATOS.md), «Lo que falta»).
 - Los nombres y roles de las personas están dos veces: tabla `usuarios` y `PERSONAS` en `src/lib/tablero.ts` (DATOS.md, pregunta 1).
