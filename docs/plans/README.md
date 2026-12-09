@@ -39,7 +39,7 @@ owner.
 
 | # | Plan | State | Next step |
 |---|------|-------|-----------|
-| 1 | [Días esperando](dias-esperando.md) | 🚧 Fase 1 de 3 construida y verificada 2026-12-09 | Review loop Phase 1 |
+| 1 | [Días esperando](dias-esperando.md) | 🚧 Fase 1 de 3 construida, verificada y revisada 2026-12-09 | Ship Phase 1 |
 
 ## To try
 

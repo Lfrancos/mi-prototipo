@@ -7,7 +7,7 @@ Prototipo de un curso: el tablero de aprobación de crédito de Ferremax (empres
 - Next.js 16.4.6 (App Router, `cacheComponents`, Turbopack), React 19.3, TypeScript estricto. Fuente: `package.json`, `next.config.ts`, `tsconfig.json`.
 - Tailwind CSS 4 y componentes shadcn sobre `@base-ui/react` (`src/components/ui/`, `components.json`). Arrastrar y soltar con `@dnd-kit/react`.
 - Base de datos: Supabase (PostgreSQL) con `@supabase/supabase-js`, sin ORM. Esquema en SQL a mano: `supabase/migrations/`.
-- npm (hay `package-lock.json`). Node 20 o más nuevo (README); en esta máquina, Node 24.
+- npm (hay `package-lock.json`). Node 20 o más nuevo para abrir la app (README); `npm test` pide Node 22.18 o más nuevo. En esta máquina, Node 24.
 - Alias de importación: `@/*` → `src/*`.
 
 ## Comandos
@@ -30,7 +30,7 @@ Prototipo de un curso: el tablero de aprobación de crédito de Ferremax (empres
 5. **El servidor no confía en la pantalla.** Una acción que decide vuelve a leer la base y revisa las mismas reglas (`decidir()` en `src/lib/acciones.ts` llama a `puedeMover()` de `src/lib/movimientos.ts`).
 6. **Toda acción devuelve `Resultado`** (`{ ok: true }` o `{ ok: false, mensaje }`, con el mensaje en palabras para la persona) y limpia la caché con `updateTag(ETIQUETA_TABLAS)`. Ver las cuatro acciones de `src/lib/acciones.ts`.
 7. **Los id y la fecha de una decisión los pone la base**, no el código (`privado.nuevo_id`, disparador `aprobaciones_fecha` en `supabase/migrations/001_primeras_tablas.sql`).
-8. **La lógica de negocio es pura, sin React:** `src/lib/reglas.ts`, `src/lib/tablero.ts`, `src/lib/movimientos.ts`, `src/lib/nuevo-pedido.ts`, `src/lib/borrador.ts`, `src/lib/espera.ts`. El texto de la espera («2 días · 52 h») lo arma solo `textoEspera()` de `src/lib/espera.ts`.
+8. **La lógica de negocio es pura, sin React:** `src/lib/reglas.ts`, `src/lib/tablero.ts`, `src/lib/movimientos.ts`, `src/lib/nuevo-pedido.ts`, `src/lib/borrador.ts`, `src/lib/espera.ts`. En la tarjeta del tablero y en el detalle del pedido, el texto de la espera («2 días · 52 h») lo arma solo `textoEspera()` de `src/lib/espera.ts`. El borrador del mensaje y la tabla de `/datos` siguen en horas, a propósito (D-001 en `docs/decisions/DECISIONS.md`).
 9. **Pantalla:** un estado nunca va solo en color (símbolo y palabra); quién decide se marca con forma: ■ Regla, ◆ IA, ● Humano (`src/components/tablero/marcas.tsx`, BRIEF sección 4 «Design system»). Todo el texto en español. Los datos se marcan como «datos de ejemplo».
 10. Sin `localStorage` y sin otros sistemas externos (BRIEF sección 8).
 
@@ -109,8 +109,12 @@ not found in the code: check it. -->
   `nuevo-pedido.ts`, `borrador.ts`, `espera.ts`); only
   `espera.test.ts` exists so far. Use the expected results of
   `BRIEF.md` sections 6 and 10 as cases. Seams: the pure functions above
-  and the translation in `src/lib/base/traducir.ts`. Tests never touch a
-  real database or the network.
+  and the translation in `src/lib/base/traducir.ts`. That last seam has
+  no test yet and `npm test` cannot load it as it stands: the file
+  imports `server-only`, which throws outside Next. Its first test must
+  solve that inside the runner (assumed: `node --conditions=react-server`),
+  never by removing the import. Tests never touch a real database or the
+  network.
 - **Real-app checks:** Not available: real-app criteria are BLOCKED
   until a safe environment exists. `npm run dev` (http://localhost:3000,
   no login: the user is always Sandra, `USUARIO_ACTUAL` in
