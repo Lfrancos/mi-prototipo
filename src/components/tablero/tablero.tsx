@@ -17,7 +17,7 @@ import { useEffect, useRef, useState } from "react"
 import { Button } from "@/components/ui/button"
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog"
 import { millones } from "@/lib/formato"
-import { acciones, useTablas } from "@/lib/memoria"
+import { useAcciones, useTablas } from "@/lib/memoria"
 import { puedeMover, sePuedeArrastrar } from "@/lib/movimientos"
 import {
   armarTablero,
@@ -67,7 +67,7 @@ export function Tablero({ filtro, creado = null }: { filtro: Filtro; creado?: st
   const pedidos = pedidosCompletos(tablas)
   const { tablero, conteo, siguiente, todas } = armarTablero(pedidos, filtro)
   const creados = pedidos.filter((p) => p.origen === "prototipo").length
-  const decidir = acciones.decidir
+  const acciones = useAcciones()
   const porId = new Map(todas.map((t) => [t.pedido.id, t]))
 
   const [aviso, setAviso] = useState<Aviso | null>(null)
@@ -79,6 +79,15 @@ export function Tablero({ filtro, creado = null }: { filtro: Filtro; creado?: st
     const t = setTimeout(() => setAviso(null), 4500)
     return () => clearTimeout(t)
   }, [aviso])
+
+  /** Guarda la decisión en la base. El aviso sale cuando la base responde; si rechaza, la tarjeta vuelve sola. */
+  function decidir(t: Tarjeta, decision: "aprobado" | "rechazado") {
+    acciones.decidir(t.pedido.id, decision).then((r) => {
+      if (!r.ok) setAviso({ tipo: "no", texto: `${t.pedido.id}: ${r.mensaje}` })
+      else if (decision === "aprobado") setAviso({ tipo: "ok", texto: `✓ ${t.pedido.id} aprobado. Entró a la cola de ${t.pedido.sede}.` })
+      else setAviso({ tipo: "ok", texto: `✕ ${t.pedido.id} rechazado.` })
+    })
+  }
 
   const cambiarFiltro = (f: Filtro) => router.replace(f === "todos" ? "/" : `/?le-toca=${f}`, { scroll: false })
 
@@ -129,7 +138,7 @@ export function Tablero({ filtro, creado = null }: { filtro: Filtro; creado?: st
           if (evento.canceled) return
           const { source, target } = evento.operation
           const t = source ? porId.get(String(source.id)) : undefined
-          if (!t || !target) return
+          if (!t || !target || acciones.guardando(t.pedido.id)) return
           const destino = target.id as ColumnaId
           if (destino === t.columna) return
 
@@ -139,8 +148,7 @@ export function Tablero({ filtro, creado = null }: { filtro: Filtro; creado?: st
           } else if (m.decision === "rechazado") {
             setPorRechazar(t)
           } else {
-            decidir(t.pedido.id, "aprobado")
-            setAviso({ tipo: "ok", texto: `✓ ${t.pedido.id} aprobado. Entró a la cola de ${t.pedido.sede}.` })
+            decidir(t, "aprobado")
           }
         }}
       >
@@ -165,9 +173,8 @@ export function Tablero({ filtro, creado = null }: { filtro: Filtro; creado?: st
         tarjeta={porRechazar}
         onCancelar={() => setPorRechazar(null)}
         onConfirmar={(t) => {
-          decidir(t.pedido.id, "rechazado")
           setPorRechazar(null)
-          setAviso({ tipo: "ok", texto: `✕ ${t.pedido.id} rechazado.` })
+          decidir(t, "rechazado")
         }}
       />
 
@@ -348,7 +355,8 @@ function TarjetaPedido({
   destacada?: boolean
 }) {
   const { pedido, estado, motivos, accion, columna, responsable } = tarjeta
-  const arrastrable = sePuedeArrastrar(tarjeta)
+  const guardando = useAcciones().guardando(pedido.id)
+  const arrastrable = sePuedeArrastrar(tarjeta) && !guardando
   const { ref, isDragging } = useDraggable({ id: pedido.id, disabled: !arrastrable })
   const enCurso = responsable !== null
   const leToca = responsable ? RESPONSABLES[responsable] : null
@@ -363,6 +371,7 @@ function TarjetaPedido({
         scroll={false}
         draggable={false}
         data-pedido={pedido.id}
+        aria-busy={guardando || undefined}
         onClick={(e) => {
           // Al terminar de arrastrar, el navegador dispara un clic: no abrir el modal.
           if (acabaDeArrastrar()) e.preventDefault()
@@ -382,7 +391,11 @@ function TarjetaPedido({
             <span className="font-mono text-sm font-semibold">{pedido.id}</span>
             {pedido.origen === "prototipo" && <span className="ml-1 rounded-[4px] bg-foreground px-1 text-[10px] font-medium text-background">Nuevo</span>}
           </span>
-          <EtiquetaEstado estado={estado} corto />
+          {guardando ? (
+            <span className="text-[11px] text-muted-foreground">Guardando…</span>
+          ) : (
+            <EtiquetaEstado estado={estado} corto />
+          )}
         </div>
 
         <div>

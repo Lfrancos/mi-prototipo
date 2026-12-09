@@ -7,11 +7,11 @@
 import { Camera } from "lucide-react"
 import Link from "next/link"
 import { useRouter } from "next/navigation"
-import { useEffect, useRef, useState } from "react"
+import { useEffect, useRef, useState, useTransition } from "react"
 
 import { Button } from "@/components/ui/button"
 import { millones } from "@/lib/formato"
-import { acciones, conFilas, useTablas, type FilasNuevas } from "@/lib/memoria"
+import { conFilas, ID_POR_PONER, useAcciones, useTablas, type FilasNuevas } from "@/lib/memoria"
 import {
   BORRADOR_VACIO,
   conCliente,
@@ -21,7 +21,7 @@ import {
   PRUEBAS,
   type Borrador,
 } from "@/lib/nuevo-pedido"
-import { completar, SEDES, siguienteId, type Sede, type Tablas } from "@/lib/tablas"
+import { completar, SEDES, type Sede, type Tablas } from "@/lib/tablas"
 import { COLUMNAS, RESPONSABLES, tarjetaDe } from "@/lib/tablero"
 import { cn } from "@/lib/utils"
 
@@ -30,10 +30,12 @@ import { Avatares, Chip, EtiquetaEstado, QuienDecide } from "./marcas"
 export function NuevoPedido({ enModal = false }: { enModal?: boolean }) {
   const router = useRouter()
   const tablas = useTablas()
+  const acciones = useAcciones()
+  const [guardando, empezar] = useTransition()
+  const [errorBase, setErrorBase] = useState<string | null>(null)
   const [b, setB] = useState<Borrador>(BORRADOR_VACIO)
   const [intentado, setIntentado] = useState(false)
   const { filas, errores } = construir(b)
-  const id = siguienteId("N", tablas.pedidos.map((p) => p.id))
   const existe = b.clienteId !== ""
 
   const cambiar = <K extends keyof Borrador>(campo: K, valor: Borrador[K]) => setB((prev) => ({ ...prev, [campo]: valor }))
@@ -43,18 +45,23 @@ export function NuevoPedido({ enModal = false }: { enModal?: boolean }) {
 
   function crear() {
     setIntentado(true)
-    if (!filas) return
-    const nuevoId = acciones.crearPedido(filas)
-    router.replace(`/?creado=${nuevoId}`, { scroll: false })
+    if (!filas || guardando) return
+    setErrorBase(null)
+    // Se guarda en la base; el número del pedido lo pone la base (E-013, E-014…).
+    empezar(async () => {
+      const r = await acciones.crearPedido(filas)
+      if (r.ok) router.replace(`/?creado=${r.pedidoId}`, { scroll: false })
+      else setErrorBase(r.mensaje)
+    })
   }
 
   return (
     <div className="space-y-5">
       <div className="space-y-1 pr-8">
         <div className="flex flex-wrap items-center gap-2">
-          <span className="font-mono text-sm font-semibold">{id}</span>
+          <span className="font-mono text-sm font-semibold">{ID_POR_PONER.pedido}</span>
           <span className="rounded-[4px] border border-dashed border-foreground/30 px-1.5 py-0.5 text-[11px] text-muted-foreground">
-            prototipo · se borra al recargar
+            se guarda en la base · el número lo pone la base
           </span>
         </div>
         <h2 className="text-xl font-semibold tracking-tight">Agregar pedido</h2>
@@ -224,6 +231,12 @@ export function NuevoPedido({ enModal = false }: { enModal?: boolean }) {
 
       <div className="flex flex-wrap items-center justify-end gap-2 border-t pt-4">
         {intentado && !filas && <p className="mr-auto text-sm text-vencido">! Revisa los campos marcados.</p>}
+        {errorBase && (
+          <p role="alert" className="mr-auto rounded-[4px] bg-foreground px-3 py-2 text-sm text-background">
+            <span className="font-semibold">No se puede · </span>
+            {errorBase}
+          </p>
+        )}
         {enModal ? (
           <Button variant="outline" onClick={() => router.back()}>
             Cancelar
@@ -233,8 +246,8 @@ export function NuevoPedido({ enModal = false }: { enModal?: boolean }) {
             Cancelar
           </Button>
         )}
-        <Button type="submit" form="form-nuevo-pedido">
-          + Crear pedido
+        <Button type="submit" form="form-nuevo-pedido" disabled={guardando}>
+          {guardando ? "Guardando…" : "+ Crear pedido"}
         </Button>
       </div>
     </div>

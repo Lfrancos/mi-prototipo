@@ -15,7 +15,6 @@ export async function generateStaticParams() {
 export async function generateMetadata({ params }: PageProps<"/pedido/[id]">): Promise<Metadata> {
   const { id } = await params
   const pedido = await obtenerPedido(id)
-  // Los pedidos creados viven en el navegador: el servidor solo conoce su número.
   return { title: pedido ? `${pedido.id} · ${pedido.cliente} · Ferremax` : `Pedido ${id} · Ferremax` }
 }
 

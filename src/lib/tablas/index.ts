@@ -5,10 +5,10 @@
 // Un cliente tiene muchos pedidos. Un pedido tiene como mucho una aprobación.
 // Cada aprobación la hizo un usuario.
 
-import { APROBACIONES, type Aprobacion, type Decision } from "./aprobaciones"
-import { CLIENTES, type Cliente } from "./clientes"
-import { PEDIDOS, type Pedido, type Sede } from "./pedidos"
-import { USUARIOS, type Usuario } from "./usuarios"
+import type { Aprobacion, Decision } from "./aprobaciones"
+import type { Cliente } from "./clientes"
+import type { Pedido, Sede } from "./pedidos"
+import type { Usuario } from "./usuarios"
 
 export type { Aprobacion, Cliente, Decision, Pedido, Sede, Usuario }
 export { SEDES } from "./pedidos"
@@ -19,14 +19,6 @@ export type Tablas = {
   clientes: Cliente[]
   pedidos: Pedido[]
   aprobaciones: Aprobacion[]
-}
-
-/** Cómo empiezan las tablas. En el prototipo, recargar la página vuelve aquí. */
-export const TABLAS_INICIALES: Tablas = {
-  usuarios: USUARIOS,
-  clientes: CLIENTES,
-  pedidos: PEDIDOS,
-  aprobaciones: APROBACIONES,
 }
 
 /** Un pedido con los datos de su cliente y su aprobación: lo que necesitan las reglas y la pantalla. */
@@ -88,10 +80,3 @@ export function pedidosCompletos(t: Tablas): PedidoCompleto[] {
   return t.pedidos.map((p) => completar(p, t))
 }
 
-/** Siguiente id libre con un prefijo: N-001, C-013… */
-export function siguienteId(prefijo: string, ids: string[], desde = 0) {
-  const mayor = ids
-    .filter((id) => id.startsWith(`${prefijo}-`))
-    .reduce((m, id) => Math.max(m, Number(id.slice(prefijo.length + 1)) || 0), desde)
-  return `${prefijo}-${String(mayor + 1).padStart(3, "0")}`
-}

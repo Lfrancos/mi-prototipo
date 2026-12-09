@@ -2,7 +2,7 @@
 
 Un tablero para aprobar pedidos a crédito. Muestra quién tiene que aprobar cada pedido, en qué paso va y por qué.
 
-**Es un prototipo.** No tiene base de datos. Puedes mover tarjetas, aprobar, rechazar y crear pedidos, pero **si recargas la página, todo vuelve al inicio**. Es a propósito.
+**Es un prototipo con base de datos (Supabase).** Puedes mover tarjetas, aprobar, rechazar y crear pedidos, y **lo que cambies se queda aunque recargues**. Los datos son de ejemplo, inventados.
 
 ## Cómo tenerlo en tu computador
 
@@ -51,6 +51,15 @@ npm run dev
 
 Abre <http://localhost:3000>. `npm install` solo se hace la primera vez.
 
+Para que lea y guarde en la base, crea un archivo `.env.local` en la carpeta del proyecto con dos líneas (los valores salen de tu proyecto en Supabase → Project Settings → API):
+
+```
+SUPABASE_URL=...
+SUPABASE_SECRET_KEY=...
+```
+
+No lleves estas claves a GitHub: `.env.local` ya está en `.gitignore`.
+
 ### 4. Guarda tus cambios en tu GitHub
 
 Cuando cambies algo y quieras guardarlo:
@@ -86,27 +95,32 @@ clientes 1 ──< pedidos 1 ──o aprobaciones >── 1 usuarios
 | `pedidos` | Cada pedido, con `clienteId` para saber de quién es. | [src/lib/tablas/pedidos.ts](src/lib/tablas/pedidos.ts) |
 | `aprobaciones` | Quién aprobó o rechazó qué pedido, y cuándo. Empieza vacía. | [src/lib/tablas/aprobaciones.ts](src/lib/tablas/aprobaciones.ts) |
 
-Todos los datos son inventados.
+Los archivos tienen la forma de cada tabla. Las filas viven en la base de datos y se crean con [supabase/migrations/001_primeras_tablas.sql](supabase/migrations/001_primeras_tablas.sql). Todos los datos son inventados.
 
 ## Dónde está cada cosa
 
 ```
 src/
   lib/
-    tablas/        ← las 4 tablas, con datos de ejemplo
-    memoria.ts     ← donde viven los cambios mientras la página está abierta
-    datos.ts       ← lo que el servidor lee para armar las páginas
+    tablas/        ← la forma de las 4 tablas
+    base/          ← la conexión a Supabase (solo servidor) y la traducción de nombres de campo
+    datos.ts       ← lo que el servidor lee de la base para armar las páginas
+    acciones.ts    ← las 4 acciones que escriben en la base (Server Actions)
+    memoria.ts     ← entrega las tablas a las pantallas y muestra lo que se está guardando
     reglas.ts      ← las reglas del brief (quién aprueba, qué falta)
     tablero.ts     ← en qué columna cae cada pedido
   app/             ← las páginas: /, /datos, /reglas, /pedido/[id], /pedido/nuevo
   components/      ← lo que se ve
 ```
 
-## Cuando llegue la base de datos
+## La base de datos
 
-Solo cambian dos archivos:
+El prototipo ya está conectado a Supabase. Lo que muevas se queda aunque recargues.
 
-- `src/lib/memoria.ts`: cada acción (aprobar, crear pedido…) escribe en la base de datos en vez de en la memoria.
-- `src/lib/datos.ts`: lee de la base de datos en vez de los archivos de ejemplo.
+- **Leer:** `src/lib/datos.ts` lee las 4 tablas en el servidor y se las pasa a las pantallas, que siguen usando `useTablas()` y `completar()`. Lo leído se guarda en caché con la etiqueta «tablas».
+- **Escribir:** las 4 acciones (`decidir`, `cambiarCartera`, `marcarEnviado`, `crearPedido`) son Server Actions en `src/lib/acciones.ts`. Cada una escribe en la base y limpia la caché, así el dato nuevo se ve de una vez.
+- **Los id** los pone la base (`E-013`, `C-013`, `A-001`). La fecha de cada decisión, también.
+- **Las claves** viven solo en el servidor (`.env.local`). El navegador nunca habla directo con la base.
+- **Si la base rechaza algo** (por ejemplo, decidir dos veces el mismo pedido), la pantalla muestra un mensaje claro y la tarjeta vuelve a su lugar.
 
-Las tablas ya tienen la forma que tendrán en la base de datos. Las pantallas y las reglas no cambian. Ahí, lo que muevas se queda aunque recargues.
+Las pantallas y las reglas no cambiaron.

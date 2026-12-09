@@ -1,43 +1,18 @@
 "use client"
 
-// LAS TABLAS VIVEN EN LA MEMORIA DE LA PÁGINA.
-// Mientras navegas, los cambios se mantienen. Si recargas (F5), todo vuelve a como empezó:
-// es un prototipo, no hay base de datos.
+// LAS TABLAS VIENEN DE LA BASE DE DATOS.
+// El servidor lee las 4 tablas (src/lib/datos.ts) y se las pasa a <ProveedorTablas>.
+// Las pantallas las leen con useTablas() y cambian datos con useAcciones(), igual que antes.
 //
-// Próxima sesión: cada acción de abajo será una Server Action que escribe en la base de datos,
-// y useTablas() leerá de ahí. Las pantallas no cambian.
+// Mientras la base guarda, el cambio se muestra de una vez («optimista») y el pedido queda
+// marcado como «guardando». Si la base confirma, llega el dato nuevo del servidor.
+// Si la base rechaza, el cambio se deshace solo y la acción devuelve el mensaje.
 
-import { useSyncExternalStore } from "react"
+import { createContext, createElement, startTransition, use, useOptimistic } from "react"
 
-import {
-  siguienteId,
-  TABLAS_INICIALES,
-  USUARIO_ACTUAL,
-  type Cliente,
-  type Decision,
-  type Pedido,
-  type Tablas,
-} from "./tablas"
-
-let tablas: Tablas = TABLAS_INICIALES
-const oyentes = new Set<() => void>()
-
-function cambiar(nuevas: Tablas) {
-  tablas = nuevas
-  oyentes.forEach((o) => o())
-}
-
-function suscribir(oyente: () => void) {
-  oyentes.add(oyente)
-  return () => {
-    oyentes.delete(oyente)
-  }
-}
-
-/** Las 4 tablas, como están ahora. */
-export function useTablas(): Tablas {
-  return useSyncExternalStore(suscribir, () => tablas, () => TABLAS_INICIALES)
-}
+import * as servidor from "./acciones"
+import type { Resultado } from "./acciones"
+import { USUARIO_ACTUAL, type Cliente, type Decision, type Pedido, type Tablas } from "./tablas"
 
 /** Lo nuevo que trae «Agregar pedido»: un pedido y, si el cliente es nuevo, también el cliente. */
 export type FilasNuevas = {
@@ -46,10 +21,13 @@ export type FilasNuevas = {
   pedido: Omit<Pedido, "id">
 }
 
-/** Agrega las filas a las tablas. Devuelve las tablas como quedarían y el id del pedido. */
+/** Id de muestra para la vista previa. El id de verdad lo pone la base al guardar. */
+export const ID_POR_PONER = { pedido: "E-…", cliente: "C-…" }
+
+/** Agrega las filas a unas tablas, solo para mostrar cómo quedarían (vista previa). No guarda nada. */
 export function conFilas(t: Tablas, filas: FilasNuevas) {
-  const clienteId = filas.cliente ? siguienteId("C", t.clientes.map((c) => c.id)) : filas.pedido.clienteId
-  const pedidoId = siguienteId("N", t.pedidos.map((p) => p.id))
+  const clienteId = filas.cliente ? ID_POR_PONER.cliente : filas.pedido.clienteId
+  const pedidoId = ID_POR_PONER.pedido
   return {
     pedidoId,
     tablas: {
@@ -60,34 +38,108 @@ export function conFilas(t: Tablas, filas: FilasNuevas) {
   }
 }
 
-/** Lo único que cambia una persona. */
-export const acciones = {
-  /** aprobaciones: agrega una fila con quién decidió y cuándo. */
-  decidir(pedidoId: string, decision: Decision) {
-    const fila = {
-      id: siguienteId("A", tablas.aprobaciones.map((a) => a.id)),
-      pedidoId,
-      usuarioId: USUARIO_ACTUAL,
-      decision,
-      fecha: new Date().toISOString(),
-    }
-    cambiar({ ...tablas, aprobaciones: [...tablas.aprobaciones, fila] })
-  },
+/* ---------- Cambios que se muestran mientras la base guarda ---------- */
 
-  /** clientes: cambia «cartera vencida». Afecta a todos los pedidos de ese cliente. */
-  cambiarCartera(clienteId: string, carteraVencida: boolean) {
-    cambiar({ ...tablas, clientes: tablas.clientes.map((c) => (c.id === clienteId ? { ...c, carteraVencida } : c)) })
-  },
+type Cambio =
+  | { tipo: "decidir"; pedidoId: string; decision: Decision }
+  | { tipo: "cartera"; clienteId: string; valor: boolean }
+  | { tipo: "enviado"; pedidoId: string }
 
-  /** pedidos: marca el mensaje como enviado. */
-  marcarEnviado(pedidoId: string) {
-    cambiar({ ...tablas, pedidos: tablas.pedidos.map((p) => (p.id === pedidoId ? { ...p, mensajeEnviado: true } : p)) })
-  },
+type Estado = { tablas: Tablas; guardando: string[] }
 
-  /** pedidos (y clientes, si es nuevo): agrega las filas. Devuelve el id del pedido. */
-  crearPedido(filas: FilasNuevas) {
-    const { pedidoId, tablas: nuevas } = conFilas(tablas, filas)
-    cambiar(nuevas)
-    return pedidoId
-  },
+function aplicar({ tablas, guardando }: Estado, c: Cambio): Estado {
+  switch (c.tipo) {
+    case "decidir":
+      return {
+        guardando: [...guardando, c.pedidoId],
+        tablas: {
+          ...tablas,
+          aprobaciones: [
+            ...tablas.aprobaciones,
+            { id: "A-…", pedidoId: c.pedidoId, usuarioId: USUARIO_ACTUAL, decision: c.decision, fecha: new Date().toISOString() },
+          ],
+        },
+      }
+    case "cartera":
+      return {
+        guardando: [...guardando, c.clienteId],
+        tablas: {
+          ...tablas,
+          clientes: tablas.clientes.map((x) => (x.id === c.clienteId ? { ...x, carteraVencida: c.valor } : x)),
+        },
+      }
+    case "enviado":
+      return {
+        guardando: [...guardando, c.pedidoId],
+        tablas: {
+          ...tablas,
+          pedidos: tablas.pedidos.map((p) => (p.id === c.pedidoId ? { ...p, mensajeEnviado: true } : p)),
+        },
+      }
+  }
+}
+
+type Contexto = {
+  estado: Estado
+  ejecutar: <T>(cambio: Cambio | null, llamar: () => Promise<Resultado<T>>) => Promise<Resultado<T>>
+}
+
+const ContextoTablas = createContext<Contexto | null>(null)
+
+const SIN_RESPUESTA = "No se pudo guardar: la base de datos no respondió. Intenta de nuevo."
+
+export function ProveedorTablas({ tablas, children }: { tablas: Tablas; children: React.ReactNode }) {
+  const [estado, agregar] = useOptimistic<Estado, Cambio>({ tablas, guardando: [] }, aplicar)
+
+  // El cambio optimista dura lo que dura la transición: hasta que llega la respuesta de la base
+  // y, si guardó, las tablas nuevas del servidor. Si no guardó, vuelve solo a como estaba.
+  function ejecutar<T>(cambio: Cambio | null, llamar: () => Promise<Resultado<T>>) {
+    return new Promise<Resultado<T>>((resolver) => {
+      startTransition(async () => {
+        if (cambio) agregar(cambio)
+        try {
+          resolver(await llamar())
+        } catch {
+          // Se cayó la conexión con el servidor de la app.
+          resolver({ ok: false, mensaje: SIN_RESPUESTA })
+        }
+      })
+    })
+  }
+
+  return createElement(ContextoTablas, { value: { estado, ejecutar } }, children)
+}
+
+function useContexto() {
+  const c = use(ContextoTablas)
+  if (!c) throw new Error("useTablas() va dentro de <ProveedorTablas>.")
+  return c
+}
+
+/** Las 4 tablas, como están ahora en la base (más lo que se está guardando). */
+export function useTablas(): Tablas {
+  return useContexto().estado.tablas
+}
+
+/** Lo único que cambia una persona. Cada acción devuelve una promesa con { ok } o { ok: false, mensaje }. */
+export function useAcciones() {
+  const { estado, ejecutar } = useContexto()
+  return {
+    /** Si ese pedido o cliente se está guardando ahora. */
+    guardando: (id: string) => estado.guardando.includes(id),
+
+    /** aprobaciones: agrega una fila con quién decidió. La fecha la pone la base. */
+    decidir: (pedidoId: string, decision: Decision) =>
+      ejecutar({ tipo: "decidir", pedidoId, decision }, () => servidor.decidir(pedidoId, decision)),
+
+    /** clientes: cambia «cartera vencida». Afecta a todos los pedidos de ese cliente. */
+    cambiarCartera: (clienteId: string, valor: boolean) =>
+      ejecutar({ tipo: "cartera", clienteId, valor }, () => servidor.cambiarCartera(clienteId, valor)),
+
+    /** pedidos: marca el mensaje como enviado. */
+    marcarEnviado: (pedidoId: string) => ejecutar({ tipo: "enviado", pedidoId }, () => servidor.marcarEnviado(pedidoId)),
+
+    /** pedidos (y clientes, si es nuevo): agrega las filas. Devuelve el id que puso la base. */
+    crearPedido: (filas: FilasNuevas) => ejecutar(null, () => servidor.crearPedido(filas)),
+  }
 }
