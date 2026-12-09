@@ -1,6 +1,6 @@
 # Días esperando Plan
 
-> **Plan status:** 📋 Next — aligned 2026-12-09; next: slice. All plans: [index](README.md).
+> **Plan status:** 📋 Next — sliced 2026-12-09 into 3 phases; next: build Phase 1. All plans: [index](README.md).
 
 ## Overview
 
@@ -109,7 +109,39 @@ Lo que se ve (AC-1 a AC-4, AC-6) se revisa leyendo las páginas en local, sin ha
 
 ## Implementation Plan
 
-To be sliced.
+Tres fases, una por sesión. Cada fase corrige en su mismo cambio las líneas de `AGENTS.md`, `DATOS.md` y `context/` que ella misma deja falsas (regla del adapter); la fase 3 hace la pasada completa de AC-10.
+
+### Phase 1: La espera en días y horas
+Blocked by: nothing.
+Demo: en el tablero abierto en local (solo leer), E-004 dice «2 días · 52 h» y E-001 dice «6 h»; el detalle de E-004 dice lo mismo. `npm test` pasa con los casos de 6, 24, 47, 52, 72 y 80 h.
+- Abre con un prefactor pequeño: el proyecto queda con un comando de pruebas (`npm test`), primero con `node --test` y, si los alias `@/` o TypeScript lo impiden, con `vitest` (ya nombrada en este plan). No cambia nada de lo que se ve.
+- Una sola función de formato en la lógica pura (`src/lib/`, junto a `reglas.ts`) escribe la espera: días completos más horas, «1 día» en singular, solo horas con menos de 24. La usan la tarjeta y el detalle del pedido; nadie más arma ese texto.
+- No toca el borrador del mensaje ni la tabla de `/datos`: siguen en horas (Non-Goals).
+- No toca ninguna zona sensible: las reglas no cambian en esta fase.
+- Satisfies AC-1, AC-2.
+
+### Phase 2: La regla de 3 días y el resaltado
+Blocked by: Phase 1 (usa su función de formato y su comando de pruebas).
+Demo: `npm test` pasa con los 13 registros de `BRIEF.md` sección 6 como caso: Andrés recibe E-013, E-004, E-006, E-003, E-005, E-007; Sandra o Marcela siguen con E-011, E-002, E-010, E-001, E-012; solo E-013 sale resaltada, y con 71 h no se resalta y con 72 h sí. En local (solo leer), `/reglas` muestra la regla de 3 días con el nombre de Lorenzo y la fecha. La tarjeta resaltada no se puede ver en local todavía: ningún pedido de la base pasa de 52 h hasta que Lorenzo aplique la migración de la fase 3.
+- Primero el brief, después el código (AGENTS.md regla 1): `BRIEF.md` sección 4 recibe la regla de 72 horas con su origen (Decisión 3) y la sección 6 pasa a 13 registros con E-013 y su resultado esperado (Decisiones 7 y 9).
+- La marca de 72 h vive en `clasificar()` (`src/lib/reglas.ts`): aplica a todo pedido sin decisión, en los tres bloques, desde 72 h exactas. Un pedido aprobado o rechazado nunca la lleva.
+- La acción deja de salir del nombre del estado: `tarjetaDe()` (`src/lib/tablero.ts`) la calcula con las horas y el valor, y el detalle del pedido arma sus pasos igual. Así la marca nueva no cambia qué se le pide a Sandra (Decisión 6).
+- La tarjeta resaltada se ve como el dibujo ([assets/dias-esperando/tarjetas-propuesta.html](assets/dias-esperando/tarjetas-propuesta.html)): borde rojo de 2 px, etiqueta «!!! +3 días» en lugar de «+24 h» o «+48 h», la espera en rojo y más gruesa. En el bloque «falta un dato» conserva «? Falta dato» y suma la de 3 días.
+- `/reglas` muestra la regla junto a las de 24 y 48 horas: 72 horas, todas las solicitudes sin decisión, decidida por Lorenzo Franco Serna el 2026-12-09, no sale de la política de crédito original.
+- Los 13 registros del brief quedan como datos fijos de las pruebas, sin base y sin red.
+- Zona sensible aprobada con fecha: reglas de negocio (Decisión 3). Solo esta regla; las de 24 y 48 horas, el orden y quién aprueba no se tocan.
+- Entre esta fase y la 3, el brief trae 13 registros y la base 12: Lorenzo lo aceptó (Decisión 8); nada se rompe, solo no hay tarjeta resaltada todavía.
+- Satisfies AC-3, AC-4, AC-5, AC-6, AC-7, AC-8.
+
+### Phase 3: E-013 en la base y documentos al día
+Blocked by: Phase 2 (el brief ya debe nombrar a E-013). Antes de escribir el archivo se lee `/datos` en el sitio público, sin escribir: si C-013 o E-013 ya existen, la fase se detiene y espera a Lorenzo (Stops de este plan).
+Demo: existe `supabase/migrations/003_…sql`; leído de arriba abajo solo agrega el cliente C-013 y el pedido E-013 y avanza los contadores, y correrlo dos veces deja lo mismo. Junto a él hay una guía que Lorenzo puede seguir sin ayuda. `DATOS.md` y `context/` dicen 13 registros de ejemplo y nombran la marca de 3 días.
+- La migración 003 agrega dos filas y nada más: C-013 «Minera Ejemplo M» (cupo 100, plazo 45 días, con NIT, sin cartera vencida) y E-013 (Cali, 32,0, otros abiertos 0, 80 h). Usa `on conflict do nothing` y avanza los contadores sin retrocederlos. La 001 no se edita.
+- Claude escribe el archivo y nunca lo corre, en ninguna base. No hay prueba automática posible sin base: se revisa leyéndolo contra la 001.
+- La guía paso a paso para aplicarlo en Supabase, en palabras simples, con lo que Lorenzo debe ver al terminar (los pasos 2 a 4 de «Owner checks»).
+- Pasada completa de `DATOS.md`, `context/project-overview.md` y `context/architecture.md` contra el código: 13 registros de ejemplo, la migración 003, la marca de 3 días entre lo que se calcula y no se guarda.
+- Zona sensible aprobada con fecha: esquema y migraciones (Decisión 8). Solo esas dos filas y los contadores.
+- Satisfies AC-9, AC-10.
 
 ## Owner checks
 
@@ -142,3 +174,4 @@ None at alignment.
 <!-- append one entry per session: date, what landed (commits), what changed in the plan, owner checks for that phase -->
 - 2026-12-09 — Plan abierto por `align`; entrevista en curso.
 - 2026-12-09 — Entrevista cerrada: 10 decisiones de Lorenzo, 10 criterios. Dos zonas sensibles aprobadas con fecha (reglas de negocio, Decisión 3; migraciones, Decisión 8). Sigue `slice`.
+- 2026-12-09 — Cortado por `slice` en 3 fases: (1) la espera en días y horas, (2) la regla de 3 días y el resaltado, (3) E-013 en la base y documentos al día. Cortes que no eran obvios: el comando de pruebas no es una fase aparte, abre la fase 1 (es pequeño y la fase 1 lo necesita). AC-7 va entero en la fase 2, con los 13 registros del brief, porque la regla solo entra al código cuando está en el brief y un criterio no se parte; AC-8 va con él porque después de la fase 2 la lógica ya da ese orden. AC-5 es un criterio de «no cambia»: se prueba en la fase 2, que es donde aparece el resaltado. La migración queda sola en la fase 3 para que la zona sensible de la base tenga su propia sesión y su propia revisión. Nada estacionado; la fase 3 trae un alto nombrado (C-013 o E-013 ya ocupados en la base real).

@@ -39,7 +39,7 @@ owner.
 
 | # | Plan | State | Next step |
 |---|------|-------|-----------|
-| 1 | [Días esperando](dias-esperando.md) | 📋 Alineado 2026-12-09 | `slice` |
+| 1 | [Días esperando](dias-esperando.md) | 📋 Cortado en 3 fases 2026-12-09 | Build Phase 1 |
 
 ## To try
 
