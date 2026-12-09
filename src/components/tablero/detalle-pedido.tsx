@@ -10,6 +10,7 @@ import { Button } from "@/components/ui/button"
 import { Switch } from "@/components/ui/switch"
 import { Textarea } from "@/components/ui/textarea"
 import { textoBorrador } from "@/lib/borrador"
+import { textoEspera } from "@/lib/espera"
 import { millones } from "@/lib/formato"
 import { useAcciones } from "@/lib/memoria"
 import type { Decision, PedidoCompleto } from "@/lib/tablas"
@@ -59,7 +60,7 @@ export function DetallePedido({ pedido, Titulo = "h1" }: { pedido: PedidoComplet
         <p className="flex flex-wrap gap-x-4 gap-y-1 text-sm">
           <Dato etiqueta="Valor" valor={millones(pedido.valor)} mono />
           <Dato etiqueta="Sede" valor={pedido.sede} />
-          <Dato etiqueta="Esperando" valor={`${pedido.horasEsperando} h`} mono />
+          <Dato etiqueta="Esperando" valor={textoEspera(pedido.horasEsperando)} mono />
         </p>
       </div>
 

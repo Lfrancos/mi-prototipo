@@ -41,3 +41,10 @@ the code with a comment `// DECISION D-00N: <one line>`.
 ```
 
 ---
+
+## D-001 — La espera se escribe en días y horas solo en la tarjeta y en el detalle; el borrador y `/datos` siguen en horas (2026-12-09)
+
+**Where:** `textoEspera()` en `src/lib/espera.ts` (lo usan `src/components/tablero/tablero.tsx` y `src/components/tablero/detalle-pedido.tsx`); `textoBorrador()` en `src/lib/borrador.ts`; la tabla de pedidos de `src/components/datos/ver-tablas.tsx`.
+**What looks wrong:** La misma espera se lee «2 días · 52 h» en el tablero y en el detalle, pero «lleva 52 horas» en el borrador del mensaje y «52 h» en `/datos`. Parece que faltó pasar esos dos lugares a `textoEspera()`.
+**Why it is this way:** Lorenzo decidió los días y horas para lo que mira Sandra en el tablero (`docs/plans/dias-esperando.md`, Decisión 4). El plan deja los otros dos por fuera a propósito (Non-Goals): el texto del borrador no tiene regla escrita en `BRIEF.md`, y `/datos` muestra el dato tal como está guardado (`pedidos.horas_esperando`).
+**If you change it:** Cambiar el texto del borrador es una pregunta para Lorenzo, no un arreglo técnico: es inventar una regla que el brief no trae (AGENTS.md, regla 1). `/datos` debe seguir mostrando el número guardado, para que se pueda comparar con la base.

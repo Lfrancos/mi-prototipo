@@ -16,6 +16,7 @@ import { useEffect, useRef, useState } from "react"
 
 import { Button } from "@/components/ui/button"
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog"
+import { textoEspera } from "@/lib/espera"
 import { millones } from "@/lib/formato"
 import { useAcciones, useTablas } from "@/lib/memoria"
 import { puedeMover, sePuedeArrastrar } from "@/lib/movimientos"
@@ -407,7 +408,7 @@ function TarjetaPedido({
             {enCurso && (
               <>
                 <span aria-hidden>·</span>
-                <span className="font-mono">{pedido.horasEsperando} h</span>
+                <span className="font-mono">{textoEspera(pedido.horasEsperando)}</span>
               </>
             )}
           </p>
