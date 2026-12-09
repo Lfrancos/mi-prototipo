@@ -45,7 +45,7 @@ No hay pruebas automáticas ni framework de pruebas instalado. Lo único que se 
 ## Despliegue
 
 - Vercel, proyecto `mi-prototipo`, conectado al repositorio de GitHub. Cada push a `main` compila y publica en https://mi-prototipo.vercel.app. No hay `vercel.json` ni CI propio (`.github/` no existe). `main` no tiene protección.
-- Las dos variables de la base están en Vercel desde el 2026-12-09 (las agregó el dueño). Antes de eso toda compilación fallaba: `npm run build` lee la base al compilar.
+- Las dos variables de la base están en Vercel desde el 2026-12-09 (las agregó el dueño). Antes de eso toda compilación fallaba: `npm run build` lee la base al compilar. `SUPABASE_SECRET_KEY` está solo en producción: las vistas previas de Vercel (una por PR) no la tienen y su compilación falla. Esa revisión en rojo no dice nada del cambio; no la tomes como puerta hasta que exista una base de prueba para las vistas previas.
 - Solo se encontró una base de datos (la de `.env.local`). No hay base de prueba, ni script de datos de prueba aparte de la migración 001.
 - Las etiquetas `sesion-1` y `sesion-2` son el punto de partida de los estudiantes (README). No se mueven ni se borran.
 
