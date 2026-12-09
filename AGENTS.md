@@ -1,0 +1,235 @@
+# mi-prototipo · reglas para agentes
+
+Prototipo de un curso: el tablero de aprobación de crédito de Ferremax (empresa ficticia). Lee [BRIEF.md](BRIEF.md) antes de cualquier cambio: es el contexto y la única fuente de reglas de negocio.
+
+## El stack
+
+- Next.js 16.4.6 (App Router, `cacheComponents`, Turbopack), React 19.3, TypeScript estricto. Fuente: `package.json`, `next.config.ts`, `tsconfig.json`.
+- Tailwind CSS 4 y componentes shadcn sobre `@base-ui/react` (`src/components/ui/`, `components.json`). Arrastrar y soltar con `@dnd-kit/react`.
+- Base de datos: Supabase (PostgreSQL) con `@supabase/supabase-js`, sin ORM. Esquema en SQL a mano: `supabase/migrations/`.
+- npm (hay `package-lock.json`). Node 20 o más nuevo (README); en esta máquina, Node 24.
+- Alias de importación: `@/*` → `src/*`.
+
+## Comandos
+
+| Para qué | Comando |
+|---|---|
+| Instalar | `npm install` |
+| Servidor local | `npm run dev` (http://localhost:3000; **escribe en la base real**, ver «Despliegue») |
+| Estilo | `npm run lint` |
+| Tipos | `npx tsc --noEmit` (no hay script; pasa en limpio) |
+| Compilar | `npm run build` (**lee la base real** al compilar: `leerTablas()` usa `"use cache"`) |
+| Pruebas | no hay |
+
+## Reglas críticas
+
+1. **No inventes reglas de negocio.** Solo valen las de `BRIEF.md` sección 4. Lo que el brief marca «SIN REGLA ESCRITA» o «SUPUESTO» se muestra en pantalla como pendiente (`PENDIENTES` en `src/lib/reglas.ts`, página `/reglas`).
+2. **La base solo se toca desde el servidor.** La conexión es `base()` en `src/lib/base/conexion.ts` (`server-only`). Se lee en `src/lib/datos.ts` y se escribe solo con las Server Actions de `src/lib/acciones.ts`. Nunca un cliente de Supabase en un componente `"use client"`.
+3. **Los nombres se traducen en un solo lugar.** snake_case (base) ↔ camelCase (código) solo en `src/lib/base/traducir.ts` (`desdeBase`, `haciaBase`). Se usa en `src/lib/datos.ts` y `src/lib/acciones.ts`.
+4. **Un dato vive en una sola tabla.** Para juntar tablas se usa `completar()` de `src/lib/tablas/index.ts` (lo usan `src/lib/datos.ts` y `src/lib/acciones.ts`). El estado de un pedido y a quién le toca no se guardan: se calculan con `src/lib/reglas.ts` y `src/lib/tablero.ts`.
+5. **El servidor no confía en la pantalla.** Una acción que decide vuelve a leer la base y revisa las mismas reglas (`decidir()` en `src/lib/acciones.ts` llama a `puedeMover()` de `src/lib/movimientos.ts`).
+6. **Toda acción devuelve `Resultado`** (`{ ok: true }` o `{ ok: false, mensaje }`, con el mensaje en palabras para la persona) y limpia la caché con `updateTag(ETIQUETA_TABLAS)`. Ver las cuatro acciones de `src/lib/acciones.ts`.
+7. **Los id y la fecha de una decisión los pone la base**, no el código (`privado.nuevo_id`, disparador `aprobaciones_fecha` en `supabase/migrations/001_primeras_tablas.sql`).
+8. **La lógica de negocio es pura, sin React:** `src/lib/reglas.ts`, `src/lib/tablero.ts`, `src/lib/movimientos.ts`, `src/lib/nuevo-pedido.ts`, `src/lib/borrador.ts`.
+9. **Pantalla:** un estado nunca va solo en color (símbolo y palabra); quién decide se marca con forma: ■ Regla, ◆ IA, ● Humano (`src/components/tablero/marcas.tsx`, BRIEF sección 4 «Design system»). Todo el texto en español. Los datos se marcan como «datos de ejemplo».
+10. Sin `localStorage` y sin otros sistemas externos (BRIEF sección 8).
+
+## Variables de entorno (solo nombres)
+
+- `SUPABASE_URL`, `SUPABASE_SECRET_KEY`: la conexión a la base. Se leen en `src/lib/base/conexion.ts`. Viven en `.env.local` (ignorado por git). No hay `.env.example`.
+
+## Pruebas
+
+No hay pruebas automáticas ni framework de pruebas instalado. Lo único que se puede correr sin tocar la base es `npm run lint` y `npx tsc --noEmit` (los dos pasan, 2026-12-09). La prueba manual del producto está en `BRIEF.md` sección 10.
+
+## Despliegue
+
+- Vercel, proyecto `mi-prototipo`, conectado al repositorio de GitHub. Cada push a `main` compila y publica en https://mi-prototipo.vercel.app. No hay `vercel.json` ni CI propio (`.github/` no existe). `main` no tiene protección.
+- Estado al 2026-12-09: el despliegue de `b4301c3` (el primero con base de datos) terminó en **ERROR**; el sitio público sigue sirviendo `31ff433`, la versión sin base. La causa no se revisó.
+- Solo se encontró una base de datos (la de `.env.local`). No hay base de prueba, ni script de datos de prueba aparte de la migración 001.
+- Las etiquetas `sesion-1` y `sesion-2` son el punto de partida de los estudiantes (README). No se mueven ni se borran.
+
+## Zonas sensibles
+
+Ver «Sensitive areas» dentro del Workflow Adapter, abajo.
+
+## Qué leer según la tarea
+
+| Tarea | Lee |
+|---|---|
+| Cualquier cambio | [BRIEF.md](BRIEF.md) |
+| Entender el producto y sus pantallas | [context/project-overview.md](context/project-overview.md) |
+| Cómo fluye un dato, dónde va cada cosa | [context/architecture.md](context/architecture.md) |
+| Tablas, campos, candados, lo que falta en los datos | [DATOS.md](DATOS.md) |
+| Qué hay por hacer | [docs/plans/README.md](docs/plans/README.md) |
+| Algo que parece un error pero es a propósito | [docs/decisions/DECISIONS.md](docs/decisions/DECISIONS.md) |
+
+## Workflow Adapter
+
+<!-- flow adapter v1. Written by /flow:setup from what it found in this
+repository. Edit any line by hand; the workflow skills read this section
+first and follow it over their own defaults. A line marked (assumed) was
+not found in the code: check it. -->
+
+- **Talking to the owner:** plain, everyday language in every chat
+  message, in the owner's language (Spanish). No jargon, file paths or
+  commands unless they ask for the technical detail. Explain what
+  something is for before asking them to decide or do it. One question
+  at a time, numbered, with a recommendation and what happens if he says
+  yes. Files written into the repository stay precise.
+- **Language:** Spanish for everything written into the repo (docs,
+  comments, commits, screen text). Chat is in Spanish.
+- **Owner:** Lorenzo Franco Serna. Ask business, user-visible, money,
+  risk and data questions, by parking; decide technical choices alone
+  and record the reason in one line.
+- **Base branch:** `main`.
+- **Board:** `docs/plans/README.md` (Now / To try / Next / Loose ends /
+  Parked / Done). Now is the ordered queue. Every plan has a row there and
+  a `> **Plan status:**` line kept in sync.
+- **Plans:** `docs/plans/<slug>.md`, using the plan template at the bottom
+  of the board. Phases inside the plan are the tickets. Finished plans move
+  to `docs/plans/done/` keeping their filename.
+- **Branches and commits:** `feat/<slug>` or `fix/<slug>` from the base
+  branch; one commit per phase; a plan alone goes on `docs/<slug>`.
+  Commit style: one sentence in Spanish, capitalised, no conventional
+  prefix; an optional area prefix with a colon (`README: …`,
+  `Base de datos: …`, `Flow: …`). Body in Spanish when it needs one.
+- **Commands:**
+  - Install: `npm install`
+  - Tests: none (no test framework installed; single file: none)
+  - Lint: `npm run lint`
+  - Typecheck: `npx tsc --noEmit`
+  - Build: `npm run build` — reads the real database at build time and
+    needs `SUPABASE_URL` and `SUPABASE_SECRET_KEY`; do not run it as a
+    routine gate until a test database exists.
+  - Docs check: none: check changed links by hand
+- **Tests:** none yet. When added (assumed): next to the pure logic in
+  `src/lib/` (`reglas.ts`, `tablero.ts`, `movimientos.ts`,
+  `nuevo-pedido.ts`, `borrador.ts`), using the expected results of
+  `BRIEF.md` sections 6 and 10 as cases. Seams: the pure functions above
+  and the translation in `src/lib/base/traducir.ts`. Tests never touch a
+  real database or the network.
+- **Real-app checks:** Not available: real-app criteria are BLOCKED
+  until a safe environment exists. `npm run dev` (http://localhost:3000,
+  no login: the user is always Sandra, `USUARIO_ACTUAL` in
+  `src/lib/tablas/usuarios.ts`) uses the only database found, the one in
+  `.env.local`: not safe, assume production. Reading pages there is
+  acceptable; never click anything that writes (approve, reject, add
+  order, cartera switch, mark sent).
+- **Evidence:** `docs/testing/reports/<date>-<slug>-<step>.md`.
+- **Living docs:** `context/<area>.md` say how each area works today
+  (`context/project-overview.md`, `context/architecture.md`). The data
+  model lives in `DATOS.md` and business rules in `BRIEF.md`; they are
+  not copied. A change that makes a line there or in this file false
+  fixes that line in the same PR.
+- **Decision log:** `docs/decisions/DECISIONS.md`, append-only, one entry
+  per durable decision.
+- **Review triage log:** `REVIEW_TRIAGE_LOG.md`.
+- **Merging:** Claude merges. Three things stop a merge and nothing
+  else: a red gate (tests, verify, review, CI), which Claude fixes
+  without asking; something only the owner can do or see that is still
+  open (a key to add, an unanswered question, a "Before it goes live"
+  check the plan names); and no go-ahead yet. The go-ahead is the plan's
+  `**Merge:**` line, set in the interview, or the owner saying "merge"
+  in the chat.
+- **What a merge does here:** merging into `main` makes Vercel build and
+  publish to https://mi-prototipo.vercel.app within minutes, for anyone
+  with the link. A failed build leaves the previous version live. Tags
+  `sesion-1` and `sesion-2` are fixed student starting points and are
+  never moved.
+- **Production check:** the newest Vercel deployment of project
+  `mi-prototipo` for the merged commit must be READY, and
+  https://mi-prototipo.vercel.app must answer 200. (As of 2026-12-09 the
+  newest deployment, `b4301c3`, is in ERROR.)
+- **Questions to the owner:** only where the answer changes something
+  and the owner can judge it: what users see, a business rule, money,
+  risk to real data, a sensitive area, a look before something goes
+  live. Never a technical choice. Each one says in plain words what is
+  being decided, what could go wrong, and what Claude recommends.
+
+### Sensitive areas
+
+Places where a mistake costs money, locks people out or loses data. The
+interview asks about them once, in plain words, before anything is
+built: what will be touched, what could go wrong, whether Claude may
+build it, and whether Claude may merge it alone or the owner looks
+first. The answer is a dated Decision in the plan. Nothing here is built
+without that Decision, and nobody is asked a second time at the merge.
+
+- **Database schema and migrations:** `supabase/migrations/`. Plain SQL
+  applied by hand to the only database; 001 also loads the sample rows.
+  A wrong migration loses or corrupts the data everyone sees. Never run
+  one; never edit an applied one (add a new numbered file).
+- **Writes to the database:** `src/lib/acciones.ts` (the only code that
+  writes; `crearPedido` also deletes a client row on failure) and
+  `src/lib/base/traducir.ts` (`haciaBase`). A credit decision is a
+  record of who approved what and when: nothing is deleted (`DATOS.md`,
+  «en este sistema no se borra, se marca»).
+- **Secrets and the connection:** `src/lib/base/conexion.ts`,
+  `.env.local`. The secret key has full access (service role); it must
+  never reach the browser, a log, a commit or the chat.
+- **Database permissions:** `supabase/migrations/002_permisos_servidor.sql`
+  and the row level security block of 001. Loosening them opens the
+  tables to anyone with the public URL.
+- **Business rules:** `src/lib/reglas.ts`, `src/lib/movimientos.ts`,
+  `src/lib/tablero.ts`. They decide who may approve; they change only
+  when `BRIEF.md` changes.
+- **Student starting points:** tags `sesion-1`, `sesion-2` and the
+  README steps that name them. Students fork from them.
+- Not present in this prototype (BRIEF section 8): login and sessions,
+  payments, email or messaging, webhooks, scheduled jobs.
+
+### What the agent decides alone, and where it stops
+
+A plan's own interview can add to these lists, never remove a stop.
+
+**Decides alone and writes down the reason**
+
+- Every technical choice: how to build it, file layout, naming, test
+  structure and seams, which fix after a failed verify.
+- The phase list. The owner can change it afterwards.
+- Branch names, commit messages, one commit per phase.
+- Merging a piece once its gates pass and its go-ahead exists.
+- The triage class of each review finding.
+- Missing test data in the test environment, added through a seed script
+  or through the app as a test account.
+
+**Stops: the piece parks and waits for the owner**
+
+- A product question: what users see, a business rule, money, risk, data,
+  scope, or a change to something the owner decided in the plan. The agent
+  writes its recommendation and never acts on it.
+- A rule the brief does not bring («SIN REGLA ESCRITA»): shown on screen
+  as pending, never invented.
+- Any credential, token or env value. The agent never asks for a value in
+  chat and never prints one.
+- Actions in an external service account (hosting, database, payments,
+  email, GitHub settings).
+- Anything that deletes or rewrites data, in any database.
+- A new dependency the plan did not name (asked once per plan).
+- Closing a piece with a BLOCKED criterion: needs the owner's written yes.
+- Building in a sensitive area without the owner's dated approval in the plan.
+- A "Before it goes live" check the plan names: the owner looks, then
+  Claude merges.
+
+### Ready for /drive
+
+What Claude needs to do the whole job alone with `/drive`.
+
+- A test database separate from production: **missing.** Only one
+  database was found (`.env.local`; no second env file, no local
+  Supabase config). Needs a second Supabase project or branch with
+  migrations 001 and 002 applied; where it lives is the owner's decision.
+- A way for the agent to log in without real credentials (test accounts):
+  **ready.** The app has no login; the user is fixed to Sandra
+  (`USUARIO_ACTUAL`, `src/lib/tablas/usuarios.ts`).
+- A safe place to run the app (a local test server or preview deployments):
+  **missing.** `npm run dev` (`.claude/launch.json`) writes to the only
+  database. Vercel preview deployments (assumed: on by default for
+  pushed branches; none exists yet) would use the same database unless
+  given their own variables.
+- CI that runs tests, lint and build on every PR: **missing.** No
+  `.github/`, no test suite. The only automatic check is the Vercel
+  build, and its last run failed.
+
+Plan: `docs/plans/drive-readiness.md`.
