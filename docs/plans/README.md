@@ -39,6 +39,7 @@ owner.
 
 | # | Plan | State | Next step |
 |---|------|-------|-----------|
+| 1 | [Días esperando](dias-esperando.md) | 📋 Alineado 2026-12-09 | `slice` |
 
 ## To try
 
@@ -53,6 +54,7 @@ Wanted, not started. Not ordered.
 | Plan | What it is |
 |------|------------|
 | [Listo para /drive](drive-readiness.md) | 📋 Lo que falta para que Claude haga un trabajo completo solo: copia de prueba de la base, lugar seguro para abrir la app, revisiones automáticas. Escrito por setup; sigue `align`. |
+| Vista de Andrés Molina (sin plan todavía) | 📋 Que Andrés entre al tablero y vea él mismo lo que le toca y lo resaltado. Pedido por Lorenzo el 2026-12-09 ([Días esperando](dias-esperando.md), Decisión 1). Cambia lo que el brief deja por fuera; sigue `align`. |
 
 ## Loose ends
 

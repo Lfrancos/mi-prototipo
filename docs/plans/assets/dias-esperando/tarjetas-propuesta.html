@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Días esperando · dibujo aprobado por Lorenzo el 2026-12-09</title>
+<style>
+  body { background: #FAFAF7; color: #141413; font-family: "Schibsted Grotesk", Arial, sans-serif; padding: 24px; }
+  .fila { display: grid; grid-template-columns: repeat(3, 220px); gap: 16px; }
+  .rotulo { font-size: 12px; color: #6b6b66; margin: 0 0 6px; }
+  .tarjeta { background: #FFFFFF; border: 1px solid #d9d9d4; border-radius: 4px; padding: 12px; }
+  .tarjeta.tres-dias { border: 2px solid #B3261E; padding: 11px; }
+  .arriba { display: flex; justify-content: space-between; align-items: center; }
+  .mono { font-family: "Geist Mono", Consolas, monospace; }
+  .id { font-size: 14px; font-weight: 600; }
+  .etiqueta { font-size: 12px; font-weight: 500; border-radius: 4px; padding: 2px 6px; }
+  .en-plazo { border: 1px solid #d9d9d4; color: #6b6b66; }
+  .vencido { background: #F9E2DF; color: #B3261E; }
+  .cliente { font-size: 14px; font-weight: 500; margin: 8px 0 2px; }
+  .linea { font-size: 12px; color: #6b6b66; margin: 0; }
+  .espera { font-size: 13px; margin: 8px 0 0; }
+  .espera.roja { color: #B3261E; font-weight: 600; }
+</style>
+</head>
+<body>
+<p class="rotulo">Dibujo aprobado por Lorenzo el 2026-12-09. E-013 es inventado solo para el dibujo.</p>
+<div class="fila">
+  <div>
+    <p class="rotulo">Menos de un día</p>
+    <div class="tarjeta">
+      <div class="arriba"><span class="mono id">E-001</span><span class="etiqueta en-plazo">○ En plazo</span></div>
+      <p class="cliente">Constructora Ejemplo A</p>
+      <p class="linea"><span class="mono" style="color:#141413">4,2 M</span> · Bogotá</p>
+      <p class="mono espera">6 h</p>
+    </div>
+  </div>
+  <div>
+    <p class="rotulo">Dos días (como hoy, más los días)</p>
+    <div class="tarjeta">
+      <div class="arriba"><span class="mono id">E-004</span><span class="etiqueta vencido">!! +48 h</span></div>
+      <p class="cliente">Constructora Ejemplo D</p>
+      <p class="linea"><span class="mono" style="color:#141413">85 M</span> · Bogotá</p>
+      <p class="mono espera">2 días · 52 h</p>
+    </div>
+  </div>
+  <div>
+    <p class="rotulo">Más de 3 días (nuevo)</p>
+    <div class="tarjeta tres-dias">
+      <div class="arriba"><span class="mono id">E-013</span><span class="etiqueta vencido">!!! +3 días</span></div>
+      <p class="cliente">Minera Ejemplo M</p>
+      <p class="linea"><span class="mono" style="color:#141413">32 M</span> · Cali</p>
+      <p class="mono espera roja">3 días · 80 h</p>
+    </div>
+  </div>
+</div>
+</body>
+</html>
