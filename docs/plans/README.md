@@ -58,7 +58,7 @@ Wanted, not started. Not ordered.
 
 Small things that need no plan. Date each one.
 
-- 2026-12-09 — El despliegue en Vercel de `b4301c3` (primera versión con base de datos) terminó en ERROR; el sitio público sigue en la versión sin base (`31ff433`). Revisar la causa.
+- 2026-12-09 — El despliegue en Vercel de `b4301c3` (primera versión con base de datos) terminó en ERROR; el sitio público sigue en la versión sin base (`31ff433`). Causa (registro de compilación, 2026-12-09): en Vercel faltan `SUPABASE_URL` y `SUPABASE_SECRET_KEY`. Las agrega el dueño en Vercel; luego se vuelve a publicar.
 - 2026-12-09 — «Agregar pedido» con cliente nuevo guarda en dos pasos; falta una función en la base que guarde las dos filas juntas (`DATOS.md`, «Lo que falta»; `crearPedido` en `src/lib/acciones.ts`).
 - 2026-12-09 — Preguntas de negocio sin regla escrita, listadas en `DATOS.md` («Preguntas sin regla escrita») y en `PENDIENTES` de `src/lib/reglas.ts`. Las decide el dueño; hoy se muestran como pendientes.
 - 2026-12-09 — Campos que se guardan y deberían calcularse (`horas_esperando`, `abiertos_fuera`, `iniciales`, `aprueba`, `tiene_nit`): `DATOS.md`, «Lo que falta».

@@ -18,7 +18,7 @@ Hallado por `/flow:setup` el 2026-12-09:
 - **Entrar sin credenciales reales: listo.** No hay inicio de sesión; el usuario es siempre Sandra (`USUARIO_ACTUAL` en `src/lib/tablas/usuarios.ts`).
 - **Lugar seguro para abrir la app: falta.** `npm run dev` (`.claude/launch.json`) usa la única base. Vercel no tiene despliegues de vista previa todavía; si los hubiera, usarían las variables que tenga el proyecto en Vercel.
 - **Revisiones automáticas: faltan.** No existe `.github/`. No hay framework de pruebas en `package.json`. `npm run lint` y `npx tsc --noEmit` pasan a mano. `npm run build` lee la base al compilar (`"use cache"` en `src/lib/datos.ts`).
-- **El sitio público no está al día.** El despliegue de `b4301c3` en Vercel terminó en ERROR; https://mi-prototipo.vercel.app sirve `31ff433` (sin base de datos). Causa sin revisar.
+- **El sitio público no está al día.** El despliegue de `b4301c3` en Vercel terminó en ERROR; https://mi-prototipo.vercel.app sirve `31ff433` (sin base de datos). Causa: en Vercel faltan `SUPABASE_URL` y `SUPABASE_SECRET_KEY`.
 
 ## Goals / Non-Goals
 

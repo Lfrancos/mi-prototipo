@@ -34,7 +34,7 @@ Inicio de sesión y permisos, SAP, WhatsApp, correo, datos reales, las vistas de
 - Repositorio: `Lfrancos/mi-prototipo` en GitHub, público.
 - Base de datos: un proyecto de Supabase. Solo hay uno; no hay copia de prueba.
 
-Al 2026-12-09 el sitio público sirve todavía la versión sin base de datos: el despliegue de la versión con base terminó en error.
+Al 2026-12-09 el sitio público sirve todavía la versión sin base de datos: el despliegue de la versión con base terminó en error porque en Vercel faltan las dos variables de la base.
 
 ## Dónde está el resto
 
