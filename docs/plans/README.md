@@ -1,0 +1,146 @@
+# Plans
+
+> **Start every working session here** (or type `/resume`, which reads
+> this page for you). It lists every plan in the repository and where it
+> stands.
+
+## How this folder works
+
+| Where | What lives there |
+|-------|------------------|
+| `docs/plans/*.md` | Plans with work still wanted: **Now** and **Next** below |
+| `docs/plans/done/` | Finished or superseded plans, kept as history |
+| This README | The single board: Now / To try / Next / Loose ends / Parked / Done |
+
+**Rules**
+
+1. Every plan opens with a `> **Plan status:**` line. Update it whenever
+   the status changes. The status line is what people read, not ticked
+   checkboxes.
+2. When a plan finishes, `git mv` it into `done/`, keep its filename,
+   update its status line, and move its row to Done.
+3. Leftovers from a finished plan go to **Loose ends** (small, no plan
+   needed) or **Parked** (a decision not to do it now).
+4. A plan you decide not to build goes to **Parked** with a reason and a
+   date. Nothing is deleted, so a parked idea can come back.
+5. Docs that explain how something works are not plans. They live in
+   `context/`.
+
+Status legend: 🚧 in progress · ⏸️ waiting on the owner (a parked question;
+the row stays in Now) · 📋 next (wanted, not started) · ✅ done ·
+⏹️ superseded · 🅿️ parked (decided against for now)
+
+---
+
+## Now
+
+The ordered queue. The agent takes the top row that is not waiting on the
+owner.
+
+| # | Plan | State | Next step |
+|---|------|-------|-----------|
+
+## To try
+
+One entry per merged piece, with numbered steps the owner can follow in the
+real app. When the owner says he tried one, the entry goes and the plan's
+Phase Log gets a dated "checked by" line.
+
+## Next
+
+Wanted, not started. Not ordered.
+
+| Plan | What it is |
+|------|------------|
+| [Listo para /drive](drive-readiness.md) | 📋 Lo que falta para que Claude haga un trabajo completo solo: copia de prueba de la base, lugar seguro para abrir la app, revisiones automáticas. Escrito por setup; sigue `align`. |
+
+## Loose ends
+
+Small things that need no plan. Date each one.
+
+- 2026-12-09 — El despliegue en Vercel de `b4301c3` (primera versión con base de datos) terminó en ERROR; el sitio público sigue en la versión sin base (`31ff433`). Causa (registro de compilación, 2026-12-09): en Vercel faltan `SUPABASE_URL` y `SUPABASE_SECRET_KEY`. Las agrega el dueño en Vercel; luego se vuelve a publicar.
+- 2026-12-09 — «Agregar pedido» con cliente nuevo guarda en dos pasos; falta una función en la base que guarde las dos filas juntas (`DATOS.md`, «Lo que falta»; `crearPedido` en `src/lib/acciones.ts`).
+- 2026-12-09 — Preguntas de negocio sin regla escrita, listadas en `DATOS.md` («Preguntas sin regla escrita») y en `PENDIENTES` de `src/lib/reglas.ts`. Las decide el dueño; hoy se muestran como pendientes.
+- 2026-12-09 — Campos que se guardan y deberían calcularse (`horas_esperando`, `abiertos_fuera`, `iniciales`, `aprueba`, `tiene_nit`): `DATOS.md`, «Lo que falta».
+
+## Parked
+
+Decided against for now, with the reason and the date.
+
+## Done
+
+| Plan | Finished |
+|------|----------|
+
+---
+
+## Plan template
+
+Version 2. The `align` skill writes plans in this shape from an interview
+with the owner; later steps (slice, build, verify, review, ship, drive) read it
+instead of asking again. Every section is required. Write "None" when a
+section is empty, never delete it. Sections marked *(slice)* are filled by
+the slice step, after the interview.
+
+```markdown
+# <Name> Plan
+
+> **Plan status:** 📋 Next — <one line: what's done, what's next>. All plans: [index](README.md).
+
+## Overview
+What we're building and why, in the owner's words where he gave them (1–2 paragraphs).
+
+## Current State
+What exists today, with file paths, and the gap. Facts found in the code, not asked.
+
+## Goals / Non-Goals
+**Goals**
+- …
+
+**Non-Goals**
+- … (what looks related but is out, with a one-line reason)
+
+## The picture
+What the owner has in mind, when the piece is something people see: the images he gave or approved (a screenshot he drew on, a sketch, a reference, a mockup Claude drew and he confirmed), each as a link to a file in `docs/plans/assets/<slug>/` with one line saying what it shows. "None: nothing visible changes" when that is true.
+
+## Decisions (YYYY-MM-DD, <owner>)
+1. **<decision>.** <the answer, the owner's words in quotes when exact>. Why: <the reason>. (A decision added after the interview starts with its date.)
+
+## What the agent decides alone, and where it stops
+Adds to the standing lists in `AGENTS.md` §Workflow Adapter; never removes a stop.
+
+**Decides alone:** …
+
+**Stops (the piece parks for the owner):** …
+
+**Merge:** Claude merges when every check passes. | Claude merges after the owner has looked at <what>, because <why Claude cannot check it for him>.
+
+## Acceptance criteria
+Observable from outside by someone who did not build it, and each one fails today.
+- **AC-1.** <what someone sees or can do>.
+
+## Test seams
+Where the automated tests go, following the adapter's test rules. No real database, no network.
+
+## Implementation Plan
+*(slice)* One phase per fresh session, each demoable.
+### Phase 1: <name>
+Blocked by: <phase, or nothing>.
+Demo: <what can be shown when it is done>.
+- …
+- Satisfies AC-n.
+
+## Owner checks
+**Before it goes live (stops the merge):** None. | <what the owner must see or do himself first, in plain words, and why Claude cannot do it for him: a key only he has, a real payment, a look only he can judge>.
+
+**After it is live:** what the owner tries, and how. Short.
+
+## Open questions
+None at alignment. A question found later parks the piece: the `park` skill writes it here, dated, with the recommendation and what each answer leads to.
+
+## Testing Checklist
+- [ ] AC-1 …
+
+## Phase Log
+<!-- append one entry per session: date, what landed (commits), what changed in the plan, owner checks for that phase -->
+```
