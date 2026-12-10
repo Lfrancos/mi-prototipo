@@ -69,6 +69,6 @@ Para y avísale a Claude con lo que ves en pantalla (una foto de la pantalla sir
 
 ## Qué no cubre
 
-- Por qué existe E-013 y la regla de 3 días → [docs/plans/dias-esperando.md](../docs/plans/dias-esperando.md), Decisiones 3, 7, 8 y 9, y [BRIEF.md](../BRIEF.md), secciones 4 y 6.
+- Por qué existe E-013 y la regla de 3 días → [docs/plans/done/dias-esperando.md](../docs/plans/done/dias-esperando.md), Decisiones 3, 7, 8 y 9, y [BRIEF.md](../BRIEF.md), secciones 4 y 6.
 - Qué guarda cada tabla → [DATOS.md](../DATOS.md).
 - Montar la base desde cero (para una copia nueva del proyecto): todavía no tiene guía propia. En una base nueva se aplican los tres archivos de la carpeta `supabase/migrations`, en orden (001, 002 y 003), cada uno igual que aquí: copiar, pegar en «SQL Editor» y «Run».
