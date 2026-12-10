@@ -118,6 +118,12 @@ decidió Lorenzo Franco Serna el 2026-12-10, plan docs/plans/whatsapp-andres.md)
   siga sin decisión.
 - El mensaje sale del celular de Lorenzo. El celular de Andrés se cambia en
   la pantalla «WhatsApp» (en clase, el de quien hace de Andrés).
+Tercera decisión del caso (NO sale de ningún documento de la empresa; la
+decidió Lorenzo Franco Serna el 2026-12-10, plan docs/plans/orden-bodega.md):
+- La cola de alistamiento de cada sede se ordena sola: vencidos primero;
+  después por fecha comprometida (fecha del pedido + 72 horas), la más
+  cercana primero; el mismo día, primero el de mayor valor.
+- La herramienta solo ordena. Alistar y despachar lo hace Nelson.
 De «Design system» (solo lo necesario para la pantalla):
 - Un estado nunca va solo en color: símbolo y palabra («! Vencido»,
   «✓ Aprobado»). «Rechazado» va en negro, no en rojo.

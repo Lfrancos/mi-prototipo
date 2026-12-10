@@ -1,7 +1,7 @@
 // Arma el tablero: en qué columna va cada pedido, a quién le toca y qué hay que hacer.
 // Lógica pura, sin React. Usa las reglas de reglas.ts y las decisiones guardadas.
 
-import type { PedidoCompleto, Sede } from "./tablas"
+import type { PedidoCompleto } from "./tablas"
 import { clasificar, hayQueEscribir, hayQueLlamar, type Decide, type Estado, type Motivo } from "./reglas"
 
 /* ---------- Personas ---------- */
@@ -176,8 +176,4 @@ export function armarTablero(pedidos: PedidoCompleto[], filtro: Filtro = "todos"
   const siguiente = todas.filter((t) => t.responsable === "sandra-marcela").sort(ordenBandeja)[0] ?? null
 
   return { tablero, conteo, siguiente, todas }
-}
-
-export function porSede(tarjetas: Tarjeta[], sede: Sede) {
-  return tarjetas.filter((t) => t.pedido.sede === sede)
 }

@@ -16,6 +16,7 @@ import { useEffect, useRef, useState } from "react"
 
 import { Button } from "@/components/ui/button"
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog"
+import { colaDeBodega, type Turno } from "@/lib/bodega"
 import { textoEspera } from "@/lib/espera"
 import { millones } from "@/lib/formato"
 import { useAcciones, useTablas } from "@/lib/memoria"
@@ -25,7 +26,6 @@ import {
   COLUMNAS,
   FILTROS,
   leerFiltro,
-  porSede,
   RESPONSABLES,
   type Columna,
   type ColumnaId,
@@ -378,15 +378,27 @@ function ColumnaTablero({
         </p>
       ) : columna.id === "aprobado" ? (
         SEDES.map((sede) => {
-          const lista = porSede(tarjetas, sede)
-          if (lista.length === 0) return null
+          const cola = colaDeBodega(tarjetas, sede)
+          if (cola.length === 0) return null
+          const vencidos = cola.filter((t) => t.vencido).length
           return (
             <div key={sede} className="space-y-2">
               <p className="px-1 text-xs font-semibold">
-                Cola de {sede} <span className="font-mono font-normal">({lista.length})</span>
+                Cola de bodega · {sede} <span className="font-mono font-normal">({cola.length})</span>
+                {vencidos > 0 && (
+                  <span className="ml-1 font-medium text-vencido">
+                    · ! {vencidos} {vencidos === 1 ? "vencido" : "vencidos"}
+                  </span>
+                )}
               </p>
-              {lista.map((t) => (
-                <TarjetaPedido key={t.pedido.id} tarjeta={t} acabaDeArrastrar={acabaDeArrastrar} destacada={t.pedido.id === destacado} />
+              {cola.map((turno) => (
+                <TarjetaPedido
+                  key={turno.tarjeta.pedido.id}
+                  tarjeta={turno.tarjeta}
+                  bodega={turno}
+                  acabaDeArrastrar={acabaDeArrastrar}
+                  destacada={turno.tarjeta.pedido.id === destacado}
+                />
               ))}
             </div>
           )
@@ -404,10 +416,13 @@ function ColumnaTablero({
 
 function TarjetaPedido({
   tarjeta,
+  bodega,
   acabaDeArrastrar,
   destacada = false,
 }: {
   tarjeta: Tarjeta
+  /** Su lugar en la cola de bodega de su sede (solo en «Aprobados»). */
+  bodega?: Turno<Tarjeta>
   acabaDeArrastrar: () => boolean
   destacada?: boolean
 }) {
@@ -447,6 +462,17 @@ function TarjetaPedido({
         <div className="flex items-start justify-between gap-2">
           <span className="flex items-center gap-1">
             {arrastrable && <GripVertical aria-hidden className="-ml-1 size-3.5 text-muted-foreground" />}
+            {bodega && (
+              <span
+                title={`Turno ${bodega.turno} en la cola de bodega de ${pedido.sede}`}
+                className={cn(
+                  "mr-1 inline-flex h-5 min-w-5 items-center justify-center rounded-full px-1 font-mono text-[11px] font-semibold text-background",
+                  bodega.vencido ? "bg-vencido" : "bg-foreground",
+                )}
+              >
+                {bodega.turno}
+              </span>
+            )}
             <span className="font-mono text-sm font-semibold">{pedido.id}</span>
             {pedido.origen === "prototipo" && <span className="ml-1 rounded-[4px] bg-foreground px-1 text-[10px] font-medium text-background">Nuevo</span>}
           </span>
@@ -497,6 +523,15 @@ function TarjetaPedido({
           <p className="flex items-center gap-1.5 border-t pt-2 text-xs font-medium">
             <QuienDecide decide={accion.decide} conPalabra={false} />
             {accion.texto}
+          </p>
+        )}
+
+        {bodega && (
+          <p className={cn("flex items-center gap-1.5 text-xs", bodega.vencido ? "font-semibold text-vencido" : "text-muted-foreground")}>
+            <QuienDecide decide="regla" conPalabra={false} />
+            {bodega.vencido && "! "}
+            {bodega.texto}
+            <span className="font-normal text-muted-foreground">· fecha comprometida</span>
           </p>
         )}
 
