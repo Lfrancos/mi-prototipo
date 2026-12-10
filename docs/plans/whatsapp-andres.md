@@ -1,6 +1,6 @@
 # WhatsApp: Andrés aprueba respondiendo un mensaje
 
-> **Plan status:** 🚧 construido en `feat/whatsapp-andres` (2026-12-10). Falta que Lorenzo conecte su WhatsApp y lo pruebe de punta a punta.
+> **Plan status:** 🚧 construido y probado por Lorenzo de punta a punta (2026-12-10) en `feat/whatsapp-andres`. Sin merge: Lorenzo pidió guardarlo en la rama, sin pasar a `main` por ahora.
 
 ## Qué es
 
@@ -59,3 +59,4 @@ guarda (en S09 se simulaba).
 ## Phase Log
 
 - 2026-12-10 · Construido en una sesión (Claude): migración 004 aplicada, app, programa y pruebas (`src/lib/whatsapp.test.ts`). `npm test`, `npm run lint` y `npx tsc --noEmit` pasan. Probado en local: el botón deja el aviso en la base y la pantalla se actualiza sola tras `/api/refrescar`. Falta la prueba con WhatsApp real.
+- 2026-12-10 · Lorenzo lo probó de punta a punta con WhatsApp real. Pidió dejarlo en la rama, sin merge a `main`.
