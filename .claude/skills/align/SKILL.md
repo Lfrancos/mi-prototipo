@@ -145,9 +145,28 @@ section.
 Then set the status line to `📋 Next — aligned <date>; next: slice` and add or
 update the item's row on the board.
 
-## 5. Stop
+## 5. Close the chat
 
-Do not slice, build, branch for code or open a PR. Commit the plan and the
-board row on a `docs/<slug>` branch; do not push (the `wrap` skill does).
-Final message, short: where the plan is, the number of decisions and
-criteria, anything parked in Open questions, and the next step (slice).
+This chat ends here. It is full of the interview, and the next step
+works better from a new chat that reads only the plan. That is also the
+test of the plan: whatever the next chat needs must be written in it.
+
+1. Do not slice, build or branch for code. Commit the plan and the board
+   row on a `docs/<slug>` branch.
+2. If the `resume` skill started this interview and the board still
+   needs its Reorganize step, do that now.
+3. Run the `wrap` skill. It pushes the branch, opens the plan's draft PR
+   and writes the closing line.
+
+Final message, short, one message together with wrap's report: where
+the plan is, the number of decisions and criteria, anything parked in
+Open questions, and any choice you made alone that the owner should
+know. Then say the interview is finished and the rest happens in a new
+chat, with the two ways to go on there: `/drive` for Claude to do
+everything, `/resume` to go step by step. The last line is wrap's
+`Next: open a new chat and type /resume ...` line.
+
+Never end with a question, and never offer to go on in this chat
+("shall I continue with the phases?"). If the owner asks to continue
+here, do not start: say once, in plain words, that the next step starts
+in a new chat and why, and give him the closing line again.
