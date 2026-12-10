@@ -39,7 +39,7 @@ owner.
 
 | # | Plan | State | Next step |
 |---|------|-------|-----------|
-| 1 | [Días esperando](dias-esperando.md) | 🚧 Fase 3 de 3 revisada por verify 2026-12-09, PASS (las fases 1 y 2 salieron en los PR #5 y #6). AC-3 sin ver en una tarjeta hasta que Lorenzo aplique la migración 003, aceptado en la Decisión 8 | Review Phase 3 |
+| 1 | [Días esperando](dias-esperando.md) | 🚧 Fase 3 de 3 en revisión 2026-12-09: la ronda 1 cambió el SQL de la migración 003, así que el informe de verify quedó viejo para AC-9 (las fases 1 y 2 salieron en los PR #5 y #6). AC-3 sin ver en una tarjeta hasta que Lorenzo aplique la migración 003, aceptado en la Decisión 8 | Review Phase 3, round 2; then verify Phase 3 again |
 
 ## To try
 
@@ -63,7 +63,8 @@ Phase Log gets a dated "checked by" line.
   1. Aplicar el archivo de la base en Supabase con la guía paso a paso: [supabase/guia-aplicar-003.md](../../supabase/guia-aplicar-003.md). Son unos 5 minutos: copiar, pegar y un clic.
   2. Abrir https://mi-prototipo.vercel.app: E-013 debe estar de primera en el grupo de Andrés Molina, con borde rojo, «!!! +3 días» y «3 días · 80 h». Si no aparece de una vez, la guía dice cuánto esperar.
   3. E-004 sigue diciendo «2 días · 52 h» y no está resaltada.
-  4. Si algo se ve distinto: parar y avisarle a Claude. No hay nada que deshacer.
+  4. Entrar a «Reglas»: en «Tiempos» sigue la marca «72 h · !!! Pasó 3 días», con el nombre de Lorenzo y la fecha.
+  5. Si algo se ve distinto: parar y avisarle a Claude. No hay nada que deshacer.
 
 ## Next
 

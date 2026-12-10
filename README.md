@@ -119,7 +119,7 @@ El prototipo ya está conectado a Supabase. Lo que muevas se queda aunque recarg
 
 - **Leer:** `src/lib/datos.ts` lee las 4 tablas en el servidor y se las pasa a las pantallas, que siguen usando `useTablas()` y `completar()`. Lo leído se guarda en caché con la etiqueta «tablas».
 - **Escribir:** las 4 acciones (`decidir`, `cambiarCartera`, `marcarEnviado`, `crearPedido`) son Server Actions en `src/lib/acciones.ts`. Cada una escribe en la base y limpia la caché, así el dato nuevo se ve de una vez.
-- **Los id** los pone la base (`E-014`, `C-014`, `A-001`). La fecha de cada decisión, también.
+- **Los id** los pone la base (por ejemplo `E-014`, `C-014`, `A-001`). La fecha de cada decisión, también.
 - **Las claves** viven solo en el servidor (`.env.local`). El navegador nunca habla directo con la base.
 - **Si la base rechaza algo** (por ejemplo, decidir dos veces el mismo pedido), la pantalla muestra un mensaje claro y la tarjeta vuelve a su lugar.
 

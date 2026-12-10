@@ -27,7 +27,7 @@ Se conectan por el **id**: el pedido no copia el nombre del cliente, guarda el i
 
 ### Los datos de ejemplo
 
-Son 13 clientes (C-001 a C-013) y 13 pedidos (E-001 a E-013), uno por cliente: los 13 registros de [BRIEF.md](BRIEF.md), sección 6. Los primeros 12 los carga el archivo 001. El número 13 (cliente C-013 «Minera Ejemplo M»; pedido E-013: Cali, 32 millones, 80 horas esperando) lo agrega [supabase/migrations/003_ejemplo_e_013.sql](supabase/migrations/003_ejemplo_e_013.sql): es el único que cumple 3 días, y existe para que esa marca tenga siempre un ejemplo. El 003 se aplica a mano ([guía](supabase/guia-aplicar-003.md)); una base donde no se ha aplicado trae 12 y 12. La tabla aprobaciones empieza vacía.
+Son 13 clientes (C-001 a C-013) y 13 pedidos (E-001 a E-013), uno por cliente: los 13 registros de [BRIEF.md](BRIEF.md), sección 6. Los primeros 12 los carga el archivo 001. El número 13 (cliente C-013 «Minera Ejemplo M»; pedido E-013: Cali, 32 millones, 80 horas esperando) lo agrega [supabase/migrations/003_ejemplo_e_013.sql](supabase/migrations/003_ejemplo_e_013.sql): es el único que cumple 3 días, y existe para que esa marca tenga siempre un ejemplo. El 003 se aplica a mano ([guía](supabase/guia-aplicar-003.md)); una base donde no se ha aplicado trae 12 y 12, y ahí el siguiente código que da la base es C-013 y E-013 (con el 003 aplicado, C-014 y E-014). La tabla aprobaciones empieza vacía.
 
 ### usuarios
 
@@ -169,7 +169,7 @@ Lo que está bien: un cliente sin cupo, sin plazo o sin NIT se puede guardar dej
 
 ### 3. Si borro una cosa, ¿pierdo otra que no quería borrar?
 
-**No: nada se borra desde la pantalla, y la base ya tiene los tres candados de abajo.**
+**No: ninguna persona borra nada desde la pantalla, y la base ya tiene los tres candados de abajo.** Lo único que el sistema borra solo es el cliente recién creado cuando su pedido no se pudo guardar (ver «Las cuatro acciones que escriben datos»): ese cliente todavía no tiene pedidos ni decisiones, así que con él no se pierde nada más.
 
 - **Borrar un cliente** dejaría sus pedidos apuntando a nadie, y eso rompe la pantalla (`completar()` lanza un error). Candado: no se puede borrar un cliente que tenga pedidos.
 - **Borrar un pedido** dejaría su decisión suelta, o se la lleva y se pierde quién aprobó qué. Candado: no se puede borrar un pedido que tenga decisión.
@@ -207,5 +207,5 @@ Estas no son del diseño de datos; las pone el negocio. Hasta que alguien las de
 
 - Las reglas de quién aprueba y en qué orden → [BRIEF.md](BRIEF.md), sección 4, y [src/lib/reglas.ts](src/lib/reglas.ts).
 - Cómo se ve cada tabla en pantalla → la página de datos del prototipo ([src/components/datos/ver-tablas.tsx](src/components/datos/ver-tablas.tsx)).
-- Cómo montar la base de datos paso a paso → [GUIA-SESION.md](GUIA-SESION.md).
+- Cómo montar la base de datos paso a paso: todavía no tiene guía propia. En una base nueva se aplican a mano, en orden, los tres archivos de [supabase/migrations/](supabase/migrations/) (001, 002 y 003).
 - Cómo aplicar el archivo 003 (el ejemplo E-013) en Supabase → [supabase/guia-aplicar-003.md](supabase/guia-aplicar-003.md).

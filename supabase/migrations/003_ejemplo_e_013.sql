@@ -12,10 +12,12 @@
 -- Aprobado en docs/plans/dias-esperando.md, Decisiones 7, 8 y 9 (2026-12-09).
 
 -- ─────────────────────────────────────────────────────────────
--- 1. Las dos filas, juntas: o quedan las dos, o ninguna
+-- 1. Las dos filas y los contadores, juntos: o queda todo, o nada
 -- ─────────────────────────────────────────────────────────────
 -- Va todo en un solo bloque para que, si algo falla, no quede nada a medias
--- (un bloque «do» se guarda completo o no se guarda).
+-- (un bloque «do» se guarda completo o no se guarda). Los contadores van dentro
+-- del mismo bloque y de últimos: así solo se mueven cuando las dos filas ya
+-- quedaron bien, aunque alguien corra el archivo por pedazos y no de una vez.
 
 do $$
 begin
@@ -24,6 +26,10 @@ begin
   --     código), se detiene aquí con un aviso y no cambia nada: qué código usa el
   --     ejemplo lo decide Lorenzo. Si ya están ocupados por ESTE mismo ejemplo
   --     (el archivo ya se había aplicado), sigue de largo sin problema.
+  --     «Este ejemplo» se reconoce por lo que nadie cambia desde el sitio: el nombre
+  --     del cliente, y que el pedido sea de C-013 y no diga «prototipo» en «origen».
+  --     No se comparan la cartera vencida ni «mensaje enviado»: esos dos sí se pueden
+  --     cambiar desde el sitio, y el ejemplo seguiría siendo el ejemplo.
   if exists (
        select 1 from public.clientes
        where id = 'C-013' and nombre is distinct from 'Minera Ejemplo M'
@@ -50,31 +56,50 @@ begin
   insert into public.pedidos (id, cliente_id, sede, valor, horas_esperando, mensaje_enviado)
   values ('E-013', 'C-013', 'Cali', 32.0, 80, false)
   on conflict (id) do nothing;
+
+  -- 1d. Revisión después de escribir (solo lee). «on conflict do nothing» se salta
+  --     una fila en silencio si el código ya estaba ocupado. Si justo entre la
+  --     revisión 1a y las dos líneas de arriba alguien creó un pedido desde el sitio
+  --     y la base le dio C-013 o E-013, aquí se nota: las dos filas del ejemplo no
+  --     están las dos. Se detiene con el mismo aviso y el bloque entero se deshace
+  --     (tampoco queda la fila que sí alcanzó a entrar). Los contadores todavía no
+  --     se han tocado.
+  if not exists (
+       select 1 from public.clientes
+       where id = 'C-013' and nombre = 'Minera Ejemplo M'
+     )
+     or not exists (
+       select 1 from public.pedidos
+       where id = 'E-013' and cliente_id = 'C-013' and origen is null
+     )
+  then
+    raise exception 'ALTO: el código C-013 o E-013 ya lo usa otro dato. No se cambió nada. Avísale a Claude.';
+  end if;
+
+  -- 1e. Los contadores de id: avanzan a 13 y nunca retroceden.
+  --     La 001 los dejó en 12, así que el siguiente id que daría la base sería C-013
+  --     y E-013: justo los que acaba de usar el ejemplo. Se suben a 13 para que el
+  --     próximo cliente o pedido creado desde el sitio sea C-014 o E-014.
+  --     «greatest» toma el mayor de los dos: si un contador ya va más adelante (por
+  --     ejemplo en 15), se queda donde está. Por eso correrlo dos veces no lo mueve.
+  --     Van de últimos a propósito: un contador que avanzó no se devuelve aunque el
+  --     bloque falle, así que solo se tocan cuando ya no queda nada que pueda detenerlo.
+  --     («perform» es llamar una función sin usar lo que responde.)
+  --     (El contador de aprobaciones y el de usuarios no se tocan.)
+  perform setval(
+    'privado.clientes_id_seq',
+    greatest((select last_value from privado.clientes_id_seq), 13)
+  );
+
+  perform setval(
+    'privado.pedidos_id_seq',
+    greatest((select last_value from privado.pedidos_id_seq), 13)
+  );
 end;
 $$;
 
 -- ─────────────────────────────────────────────────────────────
--- 2. Los contadores de id: avanzan a 13 y nunca retroceden
--- ─────────────────────────────────────────────────────────────
--- La 001 los dejó en 12, así que el siguiente id que daría la base sería C-013 y
--- E-013: justo los que acaba de usar el ejemplo. Se suben a 13 para que el próximo
--- cliente o pedido creado desde el sitio sea C-014 o E-014.
--- «greatest» toma el mayor de los dos: si un contador ya va más adelante (por
--- ejemplo en 15), se queda donde está. Por eso correrlo dos veces no lo mueve.
--- (El contador de aprobaciones y el de usuarios no se tocan.)
-
-select setval(
-  'privado.clientes_id_seq',
-  greatest((select last_value from privado.clientes_id_seq), 13)
-);
-
-select setval(
-  'privado.pedidos_id_seq',
-  greatest((select last_value from privado.pedidos_id_seq), 13)
-);
-
--- ─────────────────────────────────────────────────────────────
--- 3. Para ver que quedó bien (solo lee)
+-- 2. Para ver que quedó bien (solo lee)
 -- ─────────────────────────────────────────────────────────────
 -- Debe salir UNA fila: E-013, C-013, Minera Ejemplo M, Cali, 32.00, 80.
 -- La primera vez y todas las siguientes sale la misma fila, una sola.

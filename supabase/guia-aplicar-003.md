@@ -18,14 +18,14 @@ Agrega dos filas a la base que ve todo el que abre el sitio: el cliente de ejemp
 
 ## Antes de empezar
 
-1. Espera el aviso de Claude de que la fase 3 ya está publicada. Antes de eso el archivo no está en la página de GitHub del paso 1.
+1. Espera el aviso de Claude de que este cambio ya está publicado. Antes de eso el archivo no está en la página de GitHub del paso 1.
 2. Mejor no crees una solicitud desde «Agregar pedido» en el sitio hasta terminar: la base le daría el código E-013, que es el que este ejemplo necesita.
 
 ## Los pasos
 
 1. **Abre el archivo.** Entra a https://github.com/Lfrancos/mi-prototipo/blob/main/supabase/migrations/003_ejemplo_e_013.sql. Vas a ver un texto que empieza con `-- 003_ejemplo_e_013.sql`.
 2. **Cópialo completo.** Arriba a la derecha del texto hay un botón con dos cuadritos, «Copy raw file» (copiar el archivo). Haz clic ahí. Así se copia todo, de la primera línea a la última.
-3. **Entra a Supabase.** Abre https://supabase.com/dashboard, inicia sesión y haz clic en el proyecto de este prototipo (es el único que usa el sitio).
+3. **Entra a Supabase.** Abre https://supabase.com/dashboard, inicia sesión y haz clic en el proyecto de este prototipo (es el único que usa el sitio). Para estar seguro de que es el correcto: en el menú de la izquierda, «Table Editor» debe mostrar cuatro tablas (usuarios, clientes, pedidos y aprobaciones), y la de pedidos termina en E-012 (o en E-013, si ya habías aplicado este archivo). Si no ves esas tablas, es otro proyecto: sal y elige el otro.
 4. **Abre el editor.** En el menú de la izquierda haz clic en «SQL Editor». Si no ves un espacio en blanco para escribir, haz clic en el «+» y elige «Create a new snippet» (o «New query»).
 5. **Pega.** Haz clic dentro del espacio en blanco y pega (Ctrl + V). Revisa que la primera línea diga `-- 003_ejemplo_e_013.sql` y que la última sea `where p.id = 'E-013';`. Si falta alguna de las dos, borra todo y vuelve al paso 2.
 6. **Córrelo.** Haz clic en el botón verde «Run», abajo a la derecha del texto. Una sola vez.
@@ -51,9 +51,10 @@ Exactamente lo mismo: la misma tabla, con una sola fila. No sale ningún error y
 1. Abre https://mi-prototipo.vercel.app.
 2. En el grupo de Andrés Molina, la primera tarjeta debe ser **E-013**, Minera Ejemplo M, con borde rojo, la etiqueta «!!! +3 días» y la espera en rojo: «3 días · 80 h». Debe decir «Llamar a Andrés y avisar al vendedor».
 3. La que sigue es E-004. Dice «2 días · 52 h» y **no** está resaltada.
-4. En «Datos», la tabla de clientes termina en C-013 y la de pedidos en E-013.
+4. Entra a «Reglas». En la sección «Tiempos» está la marca «72 h · !!! Pasó 3 días», y debajo dice «Regla decidida por Lorenzo Franco Serna el 2026-12-09. No sale de la política de crédito original.»
+5. En «Datos», la tabla de clientes termina en C-013 y la de pedidos en E-013.
 
-**Si E-013 no aparece de una vez, espera.** El sitio guarda una copia de lo que leyó de la base y la renueva cada cierto tiempo. Supuesto, no verificado: tarda unos 15 minutos. Recarga la página un par de veces pasado ese tiempo. Si a la media hora sigue sin aparecer, avísale a Claude; no vuelvas a correr el archivo, porque en la base ya quedó bien.
+**Si E-013 no aparece de una vez, espera.** El sitio guarda una copia de lo que leyó de la base y la renueva cada cierto tiempo: está armado para hacerlo cada 15 minutos, más o menos. Esa espera todavía no se ha visto en el sitio real, así que puede ser un poco más. Recarga la página un par de veces pasado ese tiempo. Si a la media hora sigue sin aparecer, avísale a Claude; no vuelvas a correr el archivo, porque en la base ya quedó bien.
 
 ## Si algo se ve distinto
 
@@ -70,4 +71,4 @@ Para y avísale a Claude con lo que ves en pantalla (una foto de la pantalla sir
 
 - Por qué existe E-013 y la regla de 3 días → [docs/plans/dias-esperando.md](../docs/plans/dias-esperando.md), Decisiones 3, 7, 8 y 9, y [BRIEF.md](../BRIEF.md), secciones 4 y 6.
 - Qué guarda cada tabla → [DATOS.md](../DATOS.md).
-- Montar la base desde cero (para una copia nueva del proyecto) → [GUIA-SESION.md](../GUIA-SESION.md). En una base nueva se aplican los tres archivos en orden: 001, 002 y 003.
+- Montar la base desde cero (para una copia nueva del proyecto): todavía no tiene guía propia. En una base nueva se aplican los tres archivos de la carpeta `supabase/migrations`, en orden (001, 002 y 003), cada uno igual que aquí: copiar, pegar en «SQL Editor» y «Run».
