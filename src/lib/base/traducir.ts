@@ -4,7 +4,7 @@
 
 import "server-only"
 
-import type { Aprobacion, Cliente, Decision, Pedido, Sede, Usuario, Via } from "../tablas"
+import type { Aprobacion, Cliente, Decision, Pedido, Permiso, Sede, TipoUsuario, Usuario, Via } from "../tablas"
 import type { Aviso, EstadoAviso, EstadoWhatsapp, OrdenWhatsapp } from "../tablas/avisos"
 
 /* ---------- Cómo vienen las filas de la base ---------- */
@@ -16,6 +16,10 @@ export type FilaUsuario = {
   rol: string
   aprueba: string | null
   celular?: string | null
+  correo?: string | null
+  tipo?: TipoUsuario | null
+  cliente_id?: string | null
+  permisos?: string[] | null
 }
 
 export type FilaAviso = {
@@ -85,6 +89,10 @@ export const desdeBase = {
     rol: f.rol,
     aprueba: f.aprueba ?? "",
     celular: f.celular ?? null,
+    correo: f.correo ?? null,
+    tipo: f.tipo ?? "credito",
+    clienteId: f.cliente_id ?? null,
+    permisos: (f.permisos ?? []) as Permiso[],
   }),
   cliente: (f: FilaCliente): Cliente => ({
     id: f.id,
@@ -178,6 +186,10 @@ export const haciaBase = {
     detalle: null,
   }),
   avisoFallo: (detalle: string) => ({ estado: "fallo" as const, detalle }),
+  /** Los interruptores prendidos de una persona (panel «Permisos»). */
+  permisos: (permisos: Permiso[]) => ({ permisos }),
+  /** El correo de su cuenta. null = sin cuenta. */
+  correo: (correo: string | null) => ({ correo }),
   /** Lo que respondió Andrés. La hora es la del programa al recibirlo. */
   avisoRespuesta: (texto: string) => ({ respuesta: texto, respondido: new Date().toISOString() }),
   /** Lo escribe el programa. No toca la orden: esa la pone la pantalla. */

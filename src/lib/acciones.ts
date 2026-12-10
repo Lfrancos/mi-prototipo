@@ -13,7 +13,9 @@ import { haciaBase, type FilaCliente, type FilaPedido } from "./base/traducir"
 import { ETIQUETA_TABLAS, leerTablasSinCache, leerWhatsapp } from "./datos"
 import type { FilasNuevas } from "./memoria"
 import { puedeMover } from "./movimientos"
-import { completar, USUARIO_ACTUAL, USUARIO_ANDRES, type Decision } from "./tablas"
+import { comoDecide, inicioDe, PERMISOS, tiene, type Permiso } from "./permisos"
+import { abrirSesion, cerrarSesion, revisarClave, usuarioActual } from "./sesion"
+import { completar, USUARIO_ANDRES, type Decision } from "./tablas"
 import type { OrdenWhatsapp } from "./tablas/avisos"
 import { tarjetaDe } from "./tablero"
 import { prenderPrograma, sePuedePrenderAqui } from "./programa-whatsapp"
@@ -22,6 +24,7 @@ import { normalizarCelular, programaPrendido, sePuedePedirAAndres, textoAviso } 
 export type Resultado<T = object> = ({ ok: true } & T) | { ok: false; mensaje: string }
 
 const NO_RESPONDE = "No se pudo guardar: la base de datos no respondió. Intenta de nuevo."
+const SIN_PERMISO = "No tienes permiso para hacer esto. Se lo da Andrés en «Permisos»."
 
 type ErrorBase = { code?: string; message?: string } | null
 
@@ -51,9 +54,12 @@ async function seguro<T>(hacer: () => Promise<Resultado<T>>): Promise<Resultado<
   }
 }
 
-/** aprobaciones: agrega una fila. Quién = USUARIO_ACTUAL; la fecha la pone la base. */
+/** aprobaciones: agrega una fila. Quién = la persona que entró; la fecha la pone la base. */
 export async function decidir(pedidoId: string, decision: Decision): Promise<Resultado> {
   return seguro(async () => {
+    const quien = await usuarioActual()
+    const como = comoDecide(quien)
+    if (!quien || !como) return { ok: false, mensaje: SIN_PERMISO }
     // Las mismas reglas del tablero, revisadas también aquí: el servidor no confía en la pantalla.
     const tablas = await leerTablasSinCache()
     const pedido = tablas.pedidos.find((p) => p.id === pedidoId)
@@ -62,12 +68,12 @@ export async function decidir(pedidoId: string, decision: Decision): Promise<Res
       updateTag(ETIQUETA_TABLAS)
       return { ok: false, mensaje: "Este pedido ya fue decidido." }
     }
-    const m = puedeMover(tarjetaDe(completar(pedido, tablas)), decision)
+    const m = puedeMover(tarjetaDe(completar(pedido, tablas)), decision, como)
     if (!m.ok) return { ok: false, mensaje: m.motivo }
 
     const { error } = await base()
       .from("aprobaciones")
-      .insert(haciaBase.aprobacionNueva({ pedidoId, usuarioId: USUARIO_ACTUAL, decision }))
+      .insert(haciaBase.aprobacionNueva({ pedidoId, usuarioId: quien.id, decision }))
     // El candado «un pedido se decide una sola vez» lo pone la base: si dos llegan juntas, frena la segunda.
     if (error) {
       if (error.code === "23505") updateTag(ETIQUETA_TABLAS)
@@ -81,6 +87,8 @@ export async function decidir(pedidoId: string, decision: Decision): Promise<Res
 /** clientes: cambia «cartera vencida». Afecta a todos los pedidos de ese cliente. */
 export async function cambiarCartera(clienteId: string, carteraVencida: boolean): Promise<Resultado> {
   return seguro(async () => {
+    const quien = await usuarioActual()
+    if (!tiene(quien, "ver_credito")) return { ok: false, mensaje: SIN_PERMISO }
     const { data, error } = await base()
       .from("clientes")
       .update(haciaBase.carteraVencida(carteraVencida))
@@ -96,6 +104,8 @@ export async function cambiarCartera(clienteId: string, carteraVencida: boolean)
 /** pedidos: marca el mensaje como enviado. */
 export async function marcarEnviado(pedidoId: string): Promise<Resultado> {
   return seguro(async () => {
+    const quien = await usuarioActual()
+    if (!tiene(quien, "ver_credito")) return { ok: false, mensaje: SIN_PERMISO }
     const { data, error } = await base()
       .from("pedidos")
       .update(haciaBase.mensajeEnviado(true))
@@ -111,6 +121,8 @@ export async function marcarEnviado(pedidoId: string): Promise<Resultado> {
 /** pedidos (y clientes, si es nuevo): agrega las filas. Los id los pone la base. Devuelve el id del pedido. */
 export async function crearPedido(filas: FilasNuevas): Promise<Resultado<{ pedidoId: string }>> {
   return seguro<{ pedidoId: string }>(async () => {
+    const quien = await usuarioActual()
+    if (!tiene(quien, "crear_pedidos")) return { ok: false, mensaje: SIN_PERMISO }
     const db = base()
     let clienteId = filas.pedido.clienteId
     let clienteCreado: string | null = null
@@ -177,6 +189,8 @@ async function dejarAviso(pedidoId: string, { soloSiLeToca = false } = {}): Prom
 /** Botón «Mandar a Andrés por WhatsApp» del detalle del pedido. */
 export async function avisarAndres(pedidoId: string): Promise<Resultado> {
   return seguro(async () => {
+    const quien = await usuarioActual()
+    if (!tiene(quien, "whatsapp")) return { ok: false, mensaje: SIN_PERMISO }
     const r = await dejarAviso(pedidoId)
     if (r.ok) updateTag(ETIQUETA_TABLAS)
     return r
@@ -186,6 +200,8 @@ export async function avisarAndres(pedidoId: string): Promise<Resultado> {
 /** usuarios: cambia el celular de Andrés (en clase, el de quien hace de Andrés). Vacío = sin celular. */
 export async function guardarCelularAndres(texto: string): Promise<Resultado<{ celular: string | null }>> {
   return seguro<{ celular: string | null }>(async () => {
+    const quien = await usuarioActual()
+    if (!tiene(quien, "whatsapp")) return { ok: false, mensaje: SIN_PERMISO }
     const celular = texto.trim() === "" ? null : normalizarCelular(texto)
     if (texto.trim() !== "" && !celular) {
       return { ok: false, mensaje: "Ese número no parece un celular. Escríbelo con indicativo, por ejemplo 57 300 123 4567." }
@@ -208,6 +224,8 @@ export async function guardarCelularAndres(texto: string): Promise<Resultado<{ c
  */
 export async function ordenarWhatsapp(orden: OrdenWhatsapp): Promise<Resultado> {
   return seguro(async () => {
+    const quien = await usuarioActual()
+    if (!tiene(quien, "whatsapp")) return { ok: false, mensaje: SIN_PERMISO }
     const { error } = await base().from("whatsapp_estado").update(haciaBase.ordenWhatsapp(orden)).eq("id", 1)
     if (error) return { ok: false, mensaje: mensajeDe(error) }
     return { ok: true }
@@ -217,6 +235,8 @@ export async function ordenarWhatsapp(orden: OrdenWhatsapp): Promise<Resultado> 
 /** Botón «Prender WhatsApp»: prende el programa en el computador donde corre la app, y sale el QR. */
 export async function prenderWhatsapp(): Promise<Resultado> {
   return seguro(async () => {
+    const quien = await usuarioActual()
+    if (!tiene(quien, "whatsapp")) return { ok: false, mensaje: SIN_PERMISO }
     if (!sePuedePrenderAqui()) {
       return {
         ok: false,
@@ -240,6 +260,8 @@ const VALOR_PEDIDO_RAPIDO = 25
  */
 export async function crearPedidoRapido(): Promise<Resultado<{ pedidoId: string }>> {
   return seguro<{ pedidoId: string }>(async () => {
+    const quien = await usuarioActual()
+    if (!tiene(quien, "crear_pedidos")) return { ok: false, mensaje: SIN_PERMISO }
     const tablas = await leerTablasSinCache()
     const libre = (c: (typeof tablas.clientes)[number]) => {
       const pedidos = tablas.pedidos.filter((p) => p.clienteId === c.id)
@@ -256,5 +278,60 @@ export async function crearPedidoRapido(): Promise<Resultado<{ pedidoId: string 
       cliente: null,
       pedido: { clienteId: cliente.id, sede, valor: VALOR_PEDIDO_RAPIDO, horasEsperando: 0, mensajeEnviado: false, origen: "prototipo" },
     })
+  })
+}
+
+/* ---------- Entrar, salir y permisos (docs/plans/permisos.md) ---------- */
+
+/** Entrar con correo y clave. La clave la revisa Supabase Auth; aquí no se guarda. */
+export async function entrar(correo: string, clave: string): Promise<Resultado<{ inicio: string }>> {
+  try {
+    const confirmado = await revisarClave(correo.trim().toLowerCase(), clave)
+    if (!confirmado) return { ok: false, mensaje: "El correo o la clave no coinciden." }
+    const u = (await leerTablasSinCache()).usuarios.find((x) => x.correo === confirmado)
+    if (!u) return { ok: false, mensaje: "Esa cuenta existe, pero no está asignada a ninguna persona de Ferremax. Andrés la asigna en «Permisos»." }
+    await abrirSesion(u.id)
+    return { ok: true, inicio: inicioDe(u) ?? "/sin-permisos" }
+  } catch (e) {
+    console.error("[acciones] error al entrar:", e instanceof Error ? e.message : e)
+    return { ok: false, mensaje: "No se pudo revisar la cuenta. Intenta de nuevo." }
+  }
+}
+
+export async function salir(): Promise<Resultado> {
+  await cerrarSesion()
+  return { ok: true }
+}
+
+/** Andrés prende o apaga un permiso de una persona. Solo el gerente; a él mismo no se le cambia nada. */
+export async function cambiarPermiso(usuarioId: string, permiso: Permiso, prendido: boolean): Promise<Resultado> {
+  return seguro(async () => {
+    const quien = await usuarioActual()
+    if (quien?.tipo !== "gerente") return { ok: false, mensaje: "Solo Andrés cambia los permisos." }
+    const tablas = await leerTablasSinCache()
+    const u = tablas.usuarios.find((x) => x.id === usuarioId)
+    if (!u) return { ok: false, mensaje: `No se encontró la persona ${usuarioId}.` }
+    if (u.tipo === "gerente") return { ok: false, mensaje: "El dueño tiene todo: sus permisos no se cambian." }
+    if (!PERMISOS[permiso]?.para.includes(u.tipo)) return { ok: false, mensaje: "Ese permiso no aplica a esta persona." }
+    const nuevos = prendido ? [...new Set([...u.permisos, permiso])] : u.permisos.filter((p) => p !== permiso)
+    const { error } = await base().from("usuarios").update(haciaBase.permisos(nuevos)).eq("id", usuarioId)
+    if (error) return { ok: false, mensaje: mensajeDe(error) }
+    updateTag(ETIQUETA_TABLAS)
+    return { ok: true }
+  })
+}
+
+/** Andrés le pone a una persona el correo de su cuenta (la que Lorenzo creó en Supabase). Vacío = sin cuenta. */
+export async function asignarCorreo(usuarioId: string, correo: string): Promise<Resultado> {
+  return seguro(async () => {
+    const quien = await usuarioActual()
+    if (quien?.tipo !== "gerente") return { ok: false, mensaje: "Solo Andrés asigna las cuentas." }
+    const limpio = correo.trim().toLowerCase()
+    if (limpio && !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(limpio)) return { ok: false, mensaje: "Ese correo no parece válido." }
+    if (usuarioId === quien.id && limpio !== quien.correo) return { ok: false, mensaje: "Tu propio correo no se cambia aquí: te quedarías por fuera." }
+    const { error } = await base().from("usuarios").update(haciaBase.correo(limpio || null)).eq("id", usuarioId)
+    if (error) return { ok: false, mensaje: mensajeDe(error, "Ese correo ya es de otra persona.") }
+    updateTag(ETIQUETA_TABLAS)
+    return { ok: true }
   })
 }

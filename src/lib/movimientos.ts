@@ -9,8 +9,12 @@ export type Movimiento =
   | { ok: true; decision: Decision }
   | { ok: false; motivo: string }
 
-/** Quien mira el prototipo es Sandra Beltrán. */
-export function puedeMover(t: Tarjeta, destino: ColumnaId): Movimiento {
+/**
+ * quien = cómo decide la persona que entró (comoDecide() de src/lib/permisos.ts): «sandra-marcela» para
+ * Sandra o Marcela; «andres» para Andrés, el gerente y dueño, que puede decidir cualquier pedido que esté
+ * por aprobar (decisión del dueño, 2026-12-10, docs/plans/permisos.md); null = no tiene permiso de aprobar.
+ */
+export function puedeMover(t: Tarjeta, destino: ColumnaId, quien: "sandra-marcela" | "andres" | null = "sandra-marcela"): Movimiento {
   if (t.columna === destino) return { ok: false, motivo: "Ya está en esta columna." }
 
   if (t.columna === "aprobado") return { ok: false, motivo: "Ya está aprobado y en la cola de alistamiento." }
@@ -24,7 +28,8 @@ export function puedeMover(t: Tarjeta, destino: ColumnaId): Movimiento {
   if (t.columna === "falta-dato") {
     return { ok: false, motivo: `Falta ${datosQueFaltan(t.pedido)}. No se puede aprobar ni rechazar hasta tenerlo.` }
   }
-  if (t.responsable === "andres") {
+  if (quien === null) return { ok: false, motivo: "No tienes permiso para aprobar o rechazar. Se lo da Andrés en «Permisos»." }
+  if (t.responsable === "andres" && quien !== "andres") {
     return { ok: false, motivo: "Lo aprueba o rechaza Andrés Molina. Sandra no puede aprobar por él." }
   }
   return { ok: true, decision: destino === "aprobado" ? "aprobado" : "rechazado" }

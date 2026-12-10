@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { Geist_Mono, Schibsted_Grotesk } from "next/font/google";
+import { Suspense } from "react";
 import { RefrescoSolo } from "@/components/refresco-solo";
 import { TablasDeLaBase } from "@/components/tablas-de-la-base";
 import { Encabezado } from "@/components/tablero/encabezado";
@@ -31,12 +32,15 @@ export default function RootLayout({ children, modal }: LayoutProps<"/">) {
       className={`${schibsted.variable} ${geistMono.variable} h-full antialiased`}
     >
       <body className="min-h-full flex flex-col">
-        <Encabezado />
-        <RefrescoSolo />
-        <TablasDeLaBase>
-          <main className="flex-1">{children}</main>
-          {modal}
-        </TablasDeLaBase>
+        {/* Quién entró se lee de la cookie: por eso todo va dentro de Suspense. */}
+        <Suspense fallback={<div className="h-14 border-b bg-card" />}>
+          <TablasDeLaBase>
+            <Encabezado />
+            <RefrescoSolo />
+            <main className="flex-1">{children}</main>
+            {modal}
+          </TablasDeLaBase>
+        </Suspense>
       </body>
     </html>
   );

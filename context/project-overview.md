@@ -26,7 +26,7 @@ Cuatro acciones, nada más (`src/lib/acciones.ts`): aprobar o rechazar un pedido
 
 ## Lo que queda por fuera
 
-Inicio de sesión y permisos, SAP, WhatsApp, correo, datos reales, las vistas de otras personas, despacho y entrega. Fuente: BRIEF sección 8. El «borrador del mensaje» es una plantilla fija (`src/lib/borrador.ts`): no llama a ningún modelo ni envía nada.
+SAP, correo, datos reales, las vistas de Marcela y los vendedores, despacho y entrega. (WhatsApp, inicio de sesión y permisos entraron el 2026-12-10.) Fuente: BRIEF sección 8. El «borrador del mensaje» es una plantilla fija (`src/lib/borrador.ts`): no llama a ningún modelo ni envía nada.
 
 ## Dónde corre
 

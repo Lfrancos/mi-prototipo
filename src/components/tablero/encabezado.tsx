@@ -1,38 +1,48 @@
 "use client"
 
 import Link from "next/link"
-import { usePathname } from "next/navigation"
+import { usePathname, useRouter } from "next/navigation"
+import { useState } from "react"
 
-import { PERSONAS } from "@/lib/tablero"
+import { salir } from "@/lib/acciones"
+import { useUsuario } from "@/lib/memoria"
+import { inicioDe, menuDe } from "@/lib/permisos"
 import { cn } from "@/lib/utils"
 
 import { Avatar } from "./marcas"
 
-const MENU = [
-  { href: "/", texto: "Tablero" },
-  { href: "/datos", texto: "Datos" },
-  { href: "/reglas", texto: "Reglas" },
-  { href: "/whatsapp", texto: "WhatsApp" },
-] as const
-
+/** El menú y quién entró salen de sus permisos (src/lib/permisos.ts). Sin nadie adentro: solo el logo. */
 export function Encabezado() {
   const ruta = usePathname()
+  const router = useRouter()
+  const usuario = useUsuario()
+  const [saliendo, setSaliendo] = useState(false)
+  const menu = usuario ? menuDe(usuario) : []
+  const inicio = usuario ? (inicioDe(usuario) ?? "/sin-permisos") : "/entrar"
+
+  const cerrar = () => {
+    setSaliendo(true)
+    salir().then(() => {
+      router.replace("/entrar")
+      router.refresh()
+    })
+  }
 
   return (
     <header className="sticky top-0 z-40 border-b bg-card/95 backdrop-blur">
       <div className="mx-auto flex h-14 max-w-[1600px] items-center gap-6 px-4 md:px-6">
-        <Link href="/" className="flex items-center gap-2">
+        <Link href={inicio} className="flex items-center gap-2">
           <span className="flex size-7 items-center justify-center rounded-[4px] bg-foreground text-sm font-bold text-background">
             F
           </span>
           <span className="leading-tight">
             <span className="block text-sm font-semibold">Ferremax</span>
-            <span className="block text-[11px] text-muted-foreground">Aprobación de crédito</span>
+            <span className="block text-[11px] text-muted-foreground">{usuario?.tipo === "cliente" ? "Portal de clientes" : "Aprobación de crédito"}</span>
           </span>
         </Link>
 
         <nav aria-label="Menú" className="flex h-full items-stretch gap-1">
-          {MENU.map((m) => {
+          {menu.map((m) => {
             const activo = m.href === "/" ? ruta === "/" || ruta.startsWith("/pedido") : ruta.startsWith(m.href)
             return (
               <Link
@@ -58,13 +68,18 @@ export function Encabezado() {
             <span className="block font-medium">Con base de datos · datos de ejemplo</span>
             <span className="block text-muted-foreground">Lo que cambies se queda al recargar</span>
           </span>
-          <span className="flex items-center gap-2 text-sm">
-            <Avatar persona={PERSONAS.sandra} className="border-0" />
-            <span className="hidden leading-tight md:block">
-              <span className="block text-[11px] text-muted-foreground">Viendo como</span>
-              <span className="block font-medium">Sandra Beltrán</span>
+          {usuario && (
+            <span className="flex items-center gap-2 text-sm">
+              <Avatar persona={{ nombre: usuario.nombre, corto: usuario.nombre, iniciales: usuario.iniciales, rol: usuario.rol }} className="border-0" />
+              <span className="hidden leading-tight md:block">
+                <span className="block font-medium">{usuario.nombre}</span>
+                <span className="block text-[11px] text-muted-foreground">{usuario.rol}</span>
+              </span>
+              <button type="button" onClick={cerrar} disabled={saliendo} className="ml-1 text-xs underline underline-offset-4">
+                {saliendo ? "Saliendo…" : "Salir"}
+              </button>
             </span>
-          </span>
+          )}
         </div>
       </div>
     </header>

@@ -6,6 +6,7 @@ import { connection } from "next/server"
 import QRCode from "qrcode"
 import { Suspense } from "react"
 
+import { Puerta } from "@/components/puerta"
 import { CelularAndres } from "@/components/whatsapp/celular-andres"
 import { ConexionWhatsapp } from "@/components/whatsapp/conexion-whatsapp"
 import { leerWhatsapp } from "@/lib/datos"
@@ -24,9 +25,11 @@ export default function PaginaWhatsapp() {
         </p>
       </header>
 
-      <Suspense fallback={<p className="text-sm text-muted-foreground">Leyendo el estado de WhatsApp…</p>}>
-        <EstadoYMensajes />
-      </Suspense>
+      <Puerta permiso="whatsapp">
+        <Suspense fallback={<p className="text-sm text-muted-foreground">Leyendo el estado de WhatsApp…</p>}>
+          <EstadoYMensajes />
+        </Suspense>
+      </Puerta>
     </div>
   )
 }

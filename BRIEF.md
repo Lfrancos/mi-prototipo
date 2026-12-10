@@ -208,8 +208,10 @@ Resultado esperado con estos datos:
 8. QUÉ QUEDA POR FUERA
 - Conexión a SAP, correo o cualquier sistema real. (WhatsApp entró el
   2026-12-10, solo para que Andrés decida: ver sección 4.)
-- Datos reales o sensibles. Inicio de sesión y permisos.
-- Las vistas de Andrés Molina, Marcela Ríos, vendedores y bodega.
+- Datos reales o sensibles. (Inicio de sesión y permisos por persona
+  entraron el 2026-12-10, decisión de Lorenzo: docs/plans/permisos.md.)
+- Las vistas de Marcela Ríos y de los vendedores. (Andrés, bodega y un
+  cliente de ejemplo tienen la suya desde el 2026-12-10.)
 - Ordenar la cola de alistamiento, despachar y entregar.
 - El aviso al cliente, cartera y cobro, cambios de cupo.
 - Qué pasa después de un rechazo y con qué criterio se rechaza: no está

@@ -12,7 +12,8 @@ import { Textarea } from "@/components/ui/textarea"
 import { textoBorrador } from "@/lib/borrador"
 import { textoEspera } from "@/lib/espera"
 import { millones } from "@/lib/formato"
-import { useAcciones, useTablas } from "@/lib/memoria"
+import { useAcciones, useTablas, useUsuario } from "@/lib/memoria"
+import { comoDecide, tiene } from "@/lib/permisos"
 import { hayQueEscribir, hayQueLlamar } from "@/lib/reglas"
 import type { Decision, PedidoCompleto } from "@/lib/tablas"
 import { COLUMNAS, RESPONSABLES, tarjetaDe, type Tarjeta } from "@/lib/tablero"
@@ -172,6 +173,8 @@ function QueHacer({
   onDecidir: (d: Decision) => void
 }) {
   const { pedido, columna, responsable } = t
+  const usuario = useUsuario()
+  const como = comoDecide(usuario)
 
   // La decisión se ve recién confirmada por la base: mientras tanto, «guardando».
   if (guardando && (columna === "aprobado" || columna === "rechazado")) {
@@ -244,14 +247,20 @@ function QueHacer({
       </div>,
     )
   }
-  if (responsable === "andres") {
+  if (responsable === "andres" && como !== "andres") {
     pasos.push(
       <div key="andres" className="space-y-2">
         <Paso n={pasos.length + 1}>
           Esperar: lo aprueba o rechaza Andrés Molina. Sandra no puede aprobar por él.
         </Paso>
-        <PedirPorWhatsapp pedidoId={pedido.id} />
+        {tiene(usuario, "whatsapp") && <PedirPorWhatsapp pedidoId={pedido.id} />}
       </div>,
+    )
+  } else if (!como) {
+    pasos.push(
+      <Paso key="sin-permiso" n={pasos.length + 1}>
+        No tienes permiso para aprobar o rechazar. Se lo da Andrés en «Permisos».
+      </Paso>,
     )
   } else {
     pasos.push(<Decidir key="decidir" n={pasos.length + 1} pedido={pedido} onDecidir={onDecidir} />)

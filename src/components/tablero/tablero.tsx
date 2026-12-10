@@ -19,7 +19,8 @@ import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, D
 import { colaDeBodega, type Turno } from "@/lib/bodega"
 import { textoEspera } from "@/lib/espera"
 import { millones } from "@/lib/formato"
-import { useAcciones, useTablas } from "@/lib/memoria"
+import { useAcciones, useTablas, useUsuario } from "@/lib/memoria"
+import { comoDecide, tiene } from "@/lib/permisos"
 import { puedeMover, sePuedeArrastrar } from "@/lib/movimientos"
 import {
   armarTablero,
@@ -70,6 +71,8 @@ export function Tablero({ filtro, creado = null }: { filtro: Filtro; creado?: st
   const { tablero, conteo, siguiente, todas } = armarTablero(pedidos, filtro)
   const creados = pedidos.filter((p) => p.origen === "prototipo").length
   const acciones = useAcciones()
+  const usuario = useUsuario()
+  const como = comoDecide(usuario)
   const porId = new Map(todas.map((t) => [t.pedido.id, t]))
 
   const [aviso, setAviso] = useState<Aviso | null>(null)
@@ -105,10 +108,14 @@ export function Tablero({ filtro, creado = null }: { filtro: Filtro; creado?: st
         </div>
         <div className="flex items-center gap-4">
           <Leyenda />
-          <PedidoRapido onError={(texto) => setAviso({ tipo: "no", texto })} />
-          <Button render={<Link href="/pedido/nuevo" scroll={false} />} nativeButton={false}>
-            + Agregar pedido
-          </Button>
+          {tiene(usuario, "crear_pedidos") && (
+            <>
+              <PedidoRapido onError={(texto) => setAviso({ tipo: "no", texto })} />
+              <Button render={<Link href="/pedido/nuevo" scroll={false} />} nativeButton={false}>
+                + Agregar pedido
+              </Button>
+            </>
+          )}
         </div>
       </div>
 
@@ -118,7 +125,7 @@ export function Tablero({ filtro, creado = null }: { filtro: Filtro; creado?: st
 
       <div className="flex flex-wrap items-center gap-3">
         <BarraFiltro filtro={filtro} conteo={conteo} onCambiar={cambiarFiltro} />
-        {siguiente && (
+        {siguiente && como === "sandra-marcela" && (
           <Link
             href={`/pedido/${siguiente.pedido.id}`}
             scroll={false}
@@ -145,7 +152,7 @@ export function Tablero({ filtro, creado = null }: { filtro: Filtro; creado?: st
           const destino = target.id as ColumnaId
           if (destino === t.columna) return
 
-          const m = puedeMover(t, destino)
+          const m = puedeMover(t, destino, como)
           if (!m.ok) {
             setAviso({ tipo: "no", texto: `${t.pedido.id}: ${m.motivo}` })
           } else if (m.decision === "rechazado") {
@@ -331,7 +338,8 @@ function ColumnaTablero({
   const { ref, isDropTarget } = useDroppable({ id: columna.id })
   const { source } = useDragOperation()
   const arrastrada = source ? porId.get(String(source.id)) : undefined
-  const movimiento = arrastrada ? puedeMover(arrastrada, columna.id) : null
+  const como = comoDecide(useUsuario())
+  const movimiento = arrastrada ? puedeMover(arrastrada, columna.id, como) : null
   const esOrigen = arrastrada?.columna === columna.id
   const permitido = movimiento?.ok === true
 
@@ -428,11 +436,13 @@ function TarjetaPedido({
 }) {
   const { pedido, estado, tresDias, motivos, accion, columna, responsable } = tarjeta
   const guardando = useAcciones().guardando(pedido.id)
-  const arrastrable = sePuedeArrastrar(tarjeta) && !guardando
+  const como = comoDecide(useUsuario())
+  const arrastrable = sePuedeArrastrar(tarjeta) && !guardando && como !== null
   const { ref, isDragging } = useDraggable({ id: pedido.id, disabled: !arrastrable })
   const enCurso = responsable !== null
   const leToca = responsable ? RESPONSABLES[responsable] : null
-  const esMia = responsable === "sandra-marcela"
+  // «Mía»: lo que le toca a quien entró (Andrés: lo suyo; Sandra o Marcela: lo de ellas).
+  const esMia = responsable !== null && responsable === como
 
   return (
     // El enlace mismo es lo que se arrastra: dnd-kit no arranca un arrastre que empieza
@@ -506,7 +516,7 @@ function TarjetaPedido({
           <p className="flex items-center gap-2 text-xs">
             <Avatares personas={leToca.personas} />
             <span>
-              Le toca a <span className="font-medium">{esMia ? "ti (o a Marcela)" : leToca.titulo}</span>
+              Le toca a <span className="font-medium">{esMia ? (como === "andres" ? "ti" : "ti (o a Marcela)") : leToca.titulo}</span>
             </span>
           </p>
         )}

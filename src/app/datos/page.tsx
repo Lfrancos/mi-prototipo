@@ -4,9 +4,14 @@
 import type { Metadata } from "next"
 
 import { VerTablas } from "@/components/datos/ver-tablas"
+import { Puerta } from "@/components/puerta"
 
 export const metadata: Metadata = { title: "Datos · Ferremax" }
 
 export default function PaginaDatos() {
-  return <VerTablas />
+  return (
+    <Puerta permiso="ver_credito">
+      <VerTablas />
+    </Puerta>
+  )
 }

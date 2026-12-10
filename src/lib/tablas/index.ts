@@ -9,11 +9,11 @@ import type { Aprobacion, Decision, Via } from "./aprobaciones"
 import type { Cliente } from "./clientes"
 import type { Pedido, Sede } from "./pedidos"
 import type { Aviso } from "./avisos"
-import type { Usuario } from "./usuarios"
+import type { Permiso, TipoUsuario, Usuario } from "./usuarios"
 
-export type { Aprobacion, Aviso, Cliente, Decision, Pedido, Sede, Usuario, Via }
+export type { Aprobacion, Aviso, Cliente, Decision, Pedido, Permiso, Sede, TipoUsuario, Usuario, Via }
 export { SEDES } from "./pedidos"
-export { USUARIO_ACTUAL, USUARIO_ANDRES } from "./usuarios"
+export { USUARIO_ANDRES } from "./usuarios"
 
 export type Tablas = {
   usuarios: Usuario[]

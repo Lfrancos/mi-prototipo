@@ -8,8 +8,7 @@ import Link from "next/link"
 
 import { Pendiente } from "@/components/tablero/marcas"
 import { millones } from "@/lib/formato"
-import { useTablas } from "@/lib/memoria"
-import { USUARIO_ACTUAL } from "@/lib/tablas"
+import { useTablas, useUsuario } from "@/lib/memoria"
 import { cn } from "@/lib/utils"
 
 const INDICE = [
@@ -23,6 +22,7 @@ const INDICE = [
 
 export function VerTablas() {
   const t = useTablas()
+  const yo = useUsuario()
   const nombreCliente = (id: string) => t.clientes.find((c) => c.id === id)?.nombre ?? "—"
   const nombreUsuario = (id: string) => t.usuarios.find((u) => u.id === id)?.nombre ?? "—"
   // Un cliente es nuevo si todos sus pedidos los creó alguien con «Agregar pedido».
@@ -88,7 +88,7 @@ export function VerTablas() {
             <Id key="id" id={u.id} />,
             <span key="n">
               {u.nombre}
-              {u.id === USUARIO_ACTUAL && <span className="ml-1.5 text-xs text-muted-foreground">(tú, en el prototipo)</span>}
+              {u.id === yo?.id && <span className="ml-1.5 text-xs text-muted-foreground">(tú)</span>}
             </span>,
             u.rol,
             u.aprueba,

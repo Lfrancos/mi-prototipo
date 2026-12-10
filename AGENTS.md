@@ -42,7 +42,7 @@ Prototipo de un curso: el tablero de aprobación de crédito de Ferremax (empres
 
 ## Pruebas
 
-`npm test` corre las pruebas con el ejecutor que trae Node (`node --test`), sin dependencia instalada. Las pruebas viven junto a la lógica pura, en `src/lib/*.test.ts`, y nunca tocan la base ni la red. `pruebas/preparar.mjs` le enseña a Node a importar sin extensión y el alias `@/`. Hoy hay cinco archivos: `src/lib/bodega.test.ts`, `src/lib/espera.test.ts`, `src/lib/reglas.test.ts`, `src/lib/tablero.test.ts` y `src/lib/whatsapp.test.ts`. Los 13 registros de `BRIEF.md` sección 6 están copiados como caso fijo en `src/lib/registros-del-brief.ts`, que solo usan las pruebas; si la tabla del brief cambia, ese archivo cambia con ella. Sin tocar la base se pueden correr `npm test`, `npm run lint` y `npx tsc --noEmit` (los tres pasan, 2026-12-09). La prueba manual del producto está en `BRIEF.md` sección 10.
+`npm test` corre las pruebas con el ejecutor que trae Node (`node --test`), sin dependencia instalada. Las pruebas viven junto a la lógica pura, en `src/lib/*.test.ts`, y nunca tocan la base ni la red. `pruebas/preparar.mjs` le enseña a Node a importar sin extensión y el alias `@/`. Hoy hay seis archivos: `src/lib/bodega.test.ts`, `src/lib/permisos.test.ts`, `src/lib/espera.test.ts`, `src/lib/reglas.test.ts`, `src/lib/tablero.test.ts` y `src/lib/whatsapp.test.ts`. Los 13 registros de `BRIEF.md` sección 6 están copiados como caso fijo en `src/lib/registros-del-brief.ts`, que solo usan las pruebas; si la tabla del brief cambia, ese archivo cambia con ella. Sin tocar la base se pueden correr `npm test`, `npm run lint` y `npx tsc --noEmit` (los tres pasan, 2026-12-09). La prueba manual del producto está en `BRIEF.md` sección 10.
 
 ## Despliegue
 
@@ -120,8 +120,7 @@ not found in the code: check it. -->
   network.
 - **Real-app checks:** Not available: real-app criteria are BLOCKED
   until a safe environment exists. `npm run dev` (http://localhost:3000,
-  no login: the user is always Sandra, `USUARIO_ACTUAL` in
-  `src/lib/tablas/usuarios.ts`) uses the only database found, the one in
+  login with email and password since 2026-12-10, `docs/plans/permisos.md`) uses the only database found, the one in
   `.env.local`: not safe, assume production. Reading pages there is
   acceptable; never click anything that writes (approve, reject, add
   order, cartera switch, mark sent).
@@ -192,8 +191,13 @@ without that Decision, and nobody is asked a second time at the merge.
   Andrés's decision to the database. A bug can message the wrong people or
   get the number blocked. Owner's approval: `docs/plans/whatsapp-andres.md`,
   2026-12-10. Never commit or print the session.
-- Not present in this prototype (BRIEF section 8): login and sessions,
-  payments, email, webhooks, scheduled jobs.
+- **Login and permissions:** `src/lib/sesion.ts` (signed session cookie,
+  password checked by Supabase Auth), `src/proxy.ts`, `src/lib/permisos.ts`,
+  `usuarios.permisos` and the pages behind `<Puerta>`. A bug shows credit
+  data to bodega or a client, or locks people out. Owner's approval:
+  `docs/plans/permisos.md`, 2026-12-10. Never ask for or print a password.
+- Not present in this prototype (BRIEF section 8): payments, email,
+  webhooks, scheduled jobs.
 
 ### What the agent decides alone, and where it stops
 
@@ -237,8 +241,9 @@ What Claude needs to do the whole job alone with `/drive`.
   Supabase config). Needs a second Supabase project or branch with
   migrations 001, 002 and 003 applied; where it lives is the owner's decision.
 - A way for the agent to log in without real credentials (test accounts):
-  **ready.** The app has no login; the user is fixed to Sandra
-  (`USUARIO_ACTUAL`, `src/lib/tablas/usuarios.ts`).
+  **missing** since 2026-12-10: the app has login (Supabase Auth) and no
+  test accounts exist. Local checks can read pages with a session cookie
+  signed by the server's own key, never printed.
 - A safe place to run the app (a local test server or preview deployments):
   **missing.** `npm run dev` (`.claude/launch.json`) writes to the only
   database. Vercel preview deployments (assumed: on by default for

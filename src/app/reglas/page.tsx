@@ -3,6 +3,7 @@
 
 import type { Metadata } from "next"
 
+import { Puerta } from "@/components/puerta"
 import { Avatares, Leyenda, QuienDecide } from "@/components/tablero/marcas"
 import { COLA_DOC, PASOS, PENDIENTES, POLITICA, TRES_DIAS, type Decide, type ReglaId } from "@/lib/reglas"
 import { PERSONAS, type Persona } from "@/lib/tablero"
@@ -20,6 +21,14 @@ const INDICE = [
 ]
 
 export default function PaginaReglas() {
+  return (
+    <Puerta permiso="ver_credito">
+      <Reglas />
+    </Puerta>
+  )
+}
+
+function Reglas() {
   return (
     <div className="mx-auto w-full max-w-5xl space-y-10 px-4 py-6 md:px-6">
       <header className="space-y-3">

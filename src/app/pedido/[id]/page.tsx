@@ -6,16 +6,16 @@ import { Suspense } from "react"
 
 import { CargandoDetalle } from "@/components/tablero/cargando-detalle"
 import { DetalleDesdeRuta } from "@/components/tablero/detalle-desde-ruta"
-import { obtenerPedido, obtenerIdsDePedidos } from "@/lib/datos"
+import { obtenerIdsDePedidos } from "@/lib/datos"
 
 export async function generateStaticParams() {
   return (await obtenerIdsDePedidos()).map((id) => ({ id }))
 }
 
 export async function generateMetadata({ params }: PageProps<"/pedido/[id]">): Promise<Metadata> {
+  // Sin el nombre del cliente: el título lo ve cualquiera que abra el enlace, tenga o no permiso de crédito.
   const { id } = await params
-  const pedido = await obtenerPedido(id)
-  return { title: pedido ? `${pedido.id} · ${pedido.cliente} · Ferremax` : `Pedido ${id} · Ferremax` }
+  return { title: `Pedido ${id} · Ferremax` }
 }
 
 export default function PaginaPedido({ params }: PageProps<"/pedido/[id]">) {
