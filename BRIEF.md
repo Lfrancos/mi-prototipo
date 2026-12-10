@@ -107,6 +107,17 @@ del caso, el 2026-12-09):
 - No es la «fecha comprometida» de la cola de alistamiento (fecha del pedido
   más 72 horas). Esa habla de la entrega de un pedido ya aprobado; esta
   marca cuenta las horas que una solicitud lleva sin decisión.
+Segunda decisión del caso (NO sale de ningún documento de la empresa; la
+decidió Lorenzo Franco Serna el 2026-12-10, plan docs/plans/whatsapp-andres.md):
+- Andrés Molina decide por WhatsApp. Cuando un pedido le toca a él (al
+  crearlo, o cuando Sandra lo pide desde el detalle), le llega un WhatsApp
+  con la ficha del pedido y el cupo. Responde 1 para aprobar o 2 para
+  rechazar. La decisión queda a nombre de Andrés, «por WhatsApp».
+- Sigue valiendo «aprobar solo lo hace una persona»: el sistema solo anota
+  lo que Andrés respondió, y antes revisa que el pedido le toque a él y
+  siga sin decisión.
+- El mensaje sale del celular de Lorenzo. El celular de Andrés se cambia en
+  la pantalla «WhatsApp» (en clase, el de quien hace de Andrés).
 De «Design system» (solo lo necesario para la pantalla):
 - Un estado nunca va solo en color: símbolo y palabra («! Vencido»,
   «✓ Aprobado»). «Rechazado» va en negro, no en rojo.
@@ -189,7 +200,8 @@ Resultado esperado con estos datos:
   no llama a ningún modelo ni envía nada. Sandra lo copia y marca «enviado».
 
 8. QUÉ QUEDA POR FUERA
-- Conexión a SAP, WhatsApp, correo o cualquier sistema real.
+- Conexión a SAP, correo o cualquier sistema real. (WhatsApp entró el
+  2026-12-10, solo para que Andrés decida: ver sección 4.)
 - Datos reales o sensibles. Inicio de sesión y permisos.
 - Las vistas de Andrés Molina, Marcela Ríos, vendedores y bodega.
 - Ordenar la cola de alistamiento, despachar y entregar.

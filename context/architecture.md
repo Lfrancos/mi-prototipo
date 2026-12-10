@@ -20,9 +20,10 @@ src/
     tablas-de-la-base.tsx   lee las tablas en el servidor y las entrega a las pantallas
   lib/
     tablas/            los tipos de las 4 tablas y completar()
-    base/              conexion.ts (cliente de Supabase) y traducir.ts (nombres de campo)
+    base/              conexion.ts (cliente de Supabase), traducir.ts (nombres de campo) y leer.ts (lecturas sin caché)
     datos.ts           lecturas, con caché
-    acciones.ts        las 4 Server Actions que escriben
+    acciones.ts        las Server Actions que escriben (las 4 del tablero y las 2 de WhatsApp)
+    whatsapp.ts        el texto del WhatsApp a Andrés y cómo se entiende su respuesta
     memoria.ts         puente del navegador: useTablas(), useAcciones(), cambio optimista
     reglas.ts          las reglas del brief (24 h, 48 h, la marca de 3 días) y la lista PENDIENTES
     tablero.ts         en qué columna cae cada pedido y a quién le toca
@@ -32,8 +33,9 @@ src/
     espera.ts          el texto de la espera («2 días · 52 h»); lo usan la tarjeta y el detalle
     registros-del-brief.ts   los 13 registros de BRIEF.md sección 6, caso fijo de las pruebas (la app no lo importa)
     *.test.ts          las pruebas, junto a la lógica que prueban
-pruebas/preparar.mjs   prepara `npm test` (importar sin extensión y el alias `@/`)
-supabase/migrations/   el esquema en SQL: 001 (tablas, candados, 12 clientes y 12 pedidos de ejemplo), 002 (permisos), 003 (el ejemplo 13: cliente C-013 y pedido E-013)
+pruebas/preparar.mjs   prepara `npm test` y `npm run whatsapp` (importar sin extensión y el alias `@/`)
+whatsapp/programa.ts   el programa de WhatsApp (Baileys): manda los avisos y lee la respuesta de Andrés
+supabase/migrations/   el esquema en SQL: 001 (tablas, candados, 12 clientes y 12 pedidos de ejemplo), 002 (permisos), 003 (el ejemplo 13: cliente C-013 y pedido E-013), 004 (WhatsApp: celular, avisos, aprobaciones.via, whatsapp_estado)
 supabase/guia-aplicar-003.md   la guía para que el dueño aplique la 003 a mano en Supabase
 ```
 
@@ -70,9 +72,18 @@ Por el `"use cache"`, `npm run build` también lee la base al compilar.
 3. Escribe con `base()` y `haciaBase`. Si la base rechaza, `mensajeDe()` traduce el código de error a una frase.
 4. Devuelve `Resultado` y limpia la caché con `updateTag("tablas")`. Si falló, el cambio optimista se deshace solo.
 
+## Cómo fluye un WhatsApp (desde el 2026-12-10)
+
+Plan: `docs/plans/whatsapp-andres.md`. Lógica pura: `src/lib/whatsapp.ts` (texto del mensaje, cómo se entiende la respuesta, celular).
+
+1. Un pedido que le toca a Andrés se crea (`crearPedido`) o Sandra pulsa «Pedirle la decisión a Andrés por WhatsApp» (`avisarAndres`). La acción deja una fila `pendiente` en `avisos` con el texto ya armado.
+2. El programa `whatsapp/programa.ts` (`npm run whatsapp`, en el computador; corre con Node y `--conditions=react-server` para poder importar el código de `src/lib/base/`) busca pendientes cada 3 s y los manda con Baileys al `usuarios.celular` de Andrés.
+3. Cuando ese celular responde, el programa entiende 1/2, vuelve a leer la base, revisa `sePuedePedirAAndres()` y agrega la fila en `aprobaciones` con `via = 'whatsapp'` (D-003). Le contesta a Andrés y llama `POST /api/refrescar`, que limpia la caché `tablas`.
+4. `RefrescoSolo` (`src/components/refresco-solo.tsx`, en el layout) pide la página de nuevo cada 4 s: la tarjeta cambia sola. La pantalla `/whatsapp` muestra el celular de Andrés, si el programa está prendido (latido en `whatsapp_estado`) y los últimos avisos.
+
 ## Variables de entorno
 
-`SUPABASE_URL` y `SUPABASE_SECRET_KEY`, leídas solo en `src/lib/base/conexion.ts`. Sin ellas `base()` lanza un error.
+`SUPABASE_URL` y `SUPABASE_SECRET_KEY`, leídas solo en `src/lib/base/conexion.ts`. Sin ellas `base()` lanza un error. El programa de WhatsApp acepta además `WHATSAPP_SESION_DIR` y `WHATSAPP_REFRESCAR` (opcionales).
 
 ## Lo que se sabe que falta
 

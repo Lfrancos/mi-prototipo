@@ -20,11 +20,12 @@ Prototipo de un curso: el tablero de aprobación de crédito de Ferremax (empres
 | Tipos | `npx tsc --noEmit` (no hay script; pasa en limpio) |
 | Compilar | `npm run build` (**lee la base real** al compilar: `leerTablas()` usa `"use cache"`) |
 | Pruebas | `npm test` (`node --test`, sin base y sin red; pide Node 22.18 o más nuevo). Un solo archivo: `node --import ./pruebas/preparar.mjs --test src/lib/espera.test.ts` |
+| WhatsApp | `npm run whatsapp` (el programa de `whatsapp/programa.ts`; **manda mensajes reales** desde el celular conectado y escribe en la base real). Una sola copia prendida a la vez. |
 
 ## Reglas críticas
 
-1. **No inventes reglas de negocio.** Solo valen las de `BRIEF.md` sección 4. Una sola no sale de los documentos de la empresa: la marca de 3 días (72 horas), decidida por el dueño el 2026-12-09; el brief y `/reglas` dicen su origen y así debe seguir (`TRES_DIAS` en `src/lib/reglas.ts`). Lo que el brief marca «SIN REGLA ESCRITA» o «SUPUESTO» se muestra en pantalla como pendiente (`PENDIENTES` en `src/lib/reglas.ts`, página `/reglas`).
-2. **La base solo se toca desde el servidor.** La conexión es `base()` en `src/lib/base/conexion.ts` (`server-only`). Se lee en `src/lib/datos.ts` y se escribe solo con las Server Actions de `src/lib/acciones.ts`. Nunca un cliente de Supabase en un componente `"use client"`.
+1. **No inventes reglas de negocio.** Solo valen las de `BRIEF.md` sección 4. Dos no salen de los documentos de la empresa, las decidió el dueño: la marca de 3 días (72 horas), del 2026-12-09 (el brief y `/reglas` dicen su origen y así debe seguir; `TRES_DIAS` en `src/lib/reglas.ts`), y que Andrés decida por WhatsApp, del 2026-12-10 (`docs/plans/whatsapp-andres.md`, `src/lib/whatsapp.ts`). Lo que el brief marca «SIN REGLA ESCRITA» o «SUPUESTO» se muestra en pantalla como pendiente (`PENDIENTES` en `src/lib/reglas.ts`, página `/reglas`).
+2. **La base solo se toca desde el servidor.** La conexión es `base()` en `src/lib/base/conexion.ts` (`server-only`). Se lee en `src/lib/datos.ts` (que usa `src/lib/base/leer.ts`) y se escribe solo con las Server Actions de `src/lib/acciones.ts`. Única excepción: el programa de WhatsApp (`whatsapp/programa.ts`), que corre fuera de Next, guarda la decisión de Andrés y marca los avisos, con la misma conexión, traducción y reglas, y luego llama `/api/refrescar` (D-003). Nunca un cliente de Supabase en un componente `"use client"`.
 3. **Los nombres se traducen en un solo lugar.** snake_case (base) ↔ camelCase (código) solo en `src/lib/base/traducir.ts` (`desdeBase`, `haciaBase`). Se usa en `src/lib/datos.ts` y `src/lib/acciones.ts`.
 4. **Un dato vive en una sola tabla.** Para juntar tablas se usa `completar()` de `src/lib/tablas/index.ts` (lo usan `src/lib/datos.ts` y `src/lib/acciones.ts`). El estado de un pedido, a quién le toca y la marca de 3 días no se guardan: se calculan con `src/lib/reglas.ts` y `src/lib/tablero.ts`. Qué hay que hacer con un pedido (escribir, llamar) sale de `hayQueEscribir()` y `hayQueLlamar()` de `src/lib/reglas.ts`, nunca del nombre del estado (D-002 en `docs/decisions/DECISIONS.md`). Esas dos solo miran las horas y el valor: valen para un pedido sin decisión y al que no le falta un dato, y quien las llama lo revisa antes (`tarjetaDe()`, el detalle del pedido). Qué pasa a las 24 horas con un pedido al que le falta un dato sigue sin regla escrita.
 5. **El servidor no confía en la pantalla.** Una acción que decide vuelve a leer la base y revisa las mismas reglas (`decidir()` en `src/lib/acciones.ts` llama a `puedeMover()` de `src/lib/movimientos.ts`).
@@ -32,15 +33,16 @@ Prototipo de un curso: el tablero de aprobación de crédito de Ferremax (empres
 7. **Los id y la fecha de una decisión los pone la base**, no el código (`privado.nuevo_id`, disparador `aprobaciones_fecha` en `supabase/migrations/001_primeras_tablas.sql`).
 8. **La lógica de negocio es pura, sin React:** `src/lib/reglas.ts`, `src/lib/tablero.ts`, `src/lib/movimientos.ts`, `src/lib/nuevo-pedido.ts`, `src/lib/borrador.ts`, `src/lib/espera.ts`. En la tarjeta del tablero y en el detalle del pedido, el texto de la espera («2 días · 52 h») lo arma solo `textoEspera()` de `src/lib/espera.ts`. El borrador del mensaje y la tabla de `/datos` siguen en horas, a propósito (D-001 en `docs/decisions/DECISIONS.md`).
 9. **Pantalla:** un estado nunca va solo en color (símbolo y palabra); quién decide se marca con forma: ■ Regla, ◆ IA, ● Humano (`src/components/tablero/marcas.tsx`, BRIEF sección 4 «Design system»). Todo el texto en español. Los datos se marcan como «datos de ejemplo».
-10. Sin `localStorage` y sin otros sistemas externos (BRIEF sección 8).
+10. Sin `localStorage` y sin otros sistemas externos (BRIEF sección 8), salvo WhatsApp a través de `whatsapp/programa.ts` (Baileys, conexión no oficial). La sesión de WhatsApp (`.whatsapp-sesion/`) son las llaves del número de Lorenzo: nunca va a git, a la base ni al chat.
 
 ## Variables de entorno (solo nombres)
 
 - `SUPABASE_URL`, `SUPABASE_SECRET_KEY`: la conexión a la base. Se leen en `src/lib/base/conexion.ts`. Viven en `.env.local` (ignorado por git). No hay `.env.example`.
+- Opcionales, solo para `npm run whatsapp`: `WHATSAPP_SESION_DIR` (por defecto `.whatsapp-sesion`) y `WHATSAPP_REFRESCAR` (a qué apps avisar, separadas por coma; por defecto `http://localhost:3000` y https://mi-prototipo.vercel.app).
 
 ## Pruebas
 
-`npm test` corre las pruebas con el ejecutor que trae Node (`node --test`), sin dependencia instalada. Las pruebas viven junto a la lógica pura, en `src/lib/*.test.ts`, y nunca tocan la base ni la red. `pruebas/preparar.mjs` le enseña a Node a importar sin extensión y el alias `@/`. Hoy hay tres archivos: `src/lib/espera.test.ts`, `src/lib/reglas.test.ts` y `src/lib/tablero.test.ts`. Los 13 registros de `BRIEF.md` sección 6 están copiados como caso fijo en `src/lib/registros-del-brief.ts`, que solo usan las pruebas; si la tabla del brief cambia, ese archivo cambia con ella. Sin tocar la base se pueden correr `npm test`, `npm run lint` y `npx tsc --noEmit` (los tres pasan, 2026-12-09). La prueba manual del producto está en `BRIEF.md` sección 10.
+`npm test` corre las pruebas con el ejecutor que trae Node (`node --test`), sin dependencia instalada. Las pruebas viven junto a la lógica pura, en `src/lib/*.test.ts`, y nunca tocan la base ni la red. `pruebas/preparar.mjs` le enseña a Node a importar sin extensión y el alias `@/`. Hoy hay cuatro archivos: `src/lib/espera.test.ts`, `src/lib/reglas.test.ts`, `src/lib/tablero.test.ts` y `src/lib/whatsapp.test.ts`. Los 13 registros de `BRIEF.md` sección 6 están copiados como caso fijo en `src/lib/registros-del-brief.ts`, que solo usan las pruebas; si la tabla del brief cambia, ese archivo cambia con ella. Sin tocar la base se pueden correr `npm test`, `npm run lint` y `npx tsc --noEmit` (los tres pasan, 2026-12-09). La prueba manual del producto está en `BRIEF.md` sección 10.
 
 ## Despliegue
 
@@ -185,8 +187,13 @@ without that Decision, and nobody is asked a second time at the merge.
   when `BRIEF.md` changes.
 - **Student starting points:** tags `sesion-1`, `sesion-2` and the
   README steps that name them. Students fork from them.
+- **WhatsApp:** `whatsapp/programa.ts` and `.whatsapp-sesion/` (git
+  ignores it). It sends real messages from Lorenzo's own number and writes
+  Andrés's decision to the database. A bug can message the wrong people or
+  get the number blocked. Owner's approval: `docs/plans/whatsapp-andres.md`,
+  2026-12-10. Never commit or print the session.
 - Not present in this prototype (BRIEF section 8): login and sessions,
-  payments, email or messaging, webhooks, scheduled jobs.
+  payments, email, webhooks, scheduled jobs.
 
 ### What the agent decides alone, and where it stops
 

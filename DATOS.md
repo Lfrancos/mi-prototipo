@@ -142,6 +142,19 @@ Son lo único que una persona cambia en el prototipo. Todo lo demás se lee o se
 | marcarEnviado | Sandra marca que ya envió el mensaje a quien debe aprobar | **pedidos**: pone «sí» en mensajeEnviado de ese pedido |
 | crearPedido | Alguien usa «Agregar pedido» | **pedidos**: agrega una fila. Si el cliente es nuevo, también agrega una fila en **clientes** |
 
+### WhatsApp (desde el 2026-12-10)
+
+El archivo [004_whatsapp.sql](supabase/migrations/004_whatsapp.sql) suma lo necesario para que Andrés decida por WhatsApp ([plan](docs/plans/whatsapp-andres.md)):
+
+| Dónde | Qué guarda | Quién lo escribe |
+|---|---|---|
+| **usuarios.celular** | A qué número se le escribe a esa persona (solo dígitos, con indicativo). Hoy solo se usa el de Andrés | `guardarCelularAndres`, desde la pantalla «WhatsApp» |
+| **avisos** (W-001…) | Cada mensaje que la app pide mandar: pedido, a quién, texto, estado (pendiente, enviado, fallo), a qué número salió y su id en WhatsApp | La app lo crea (`crearPedido`, `avisarAndres`); el programa de WhatsApp lo marca |
+| **aprobaciones.via** | Por dónde llegó la decisión: `app` o `whatsapp`. Las anteriores quedaron en `app` | `decidir` (app) o el programa de WhatsApp (D-003) |
+| **whatsapp_estado** | Una sola fila: si el programa está conectado, desde qué número y su último latido | El programa de WhatsApp |
+
+Las tablas avisos y whatsapp_estado no entran al tablero: el tablero no depende de que un mensaje salga.
+
 Ninguna acción borra nada, con una excepción: si `crearPedido` creó un cliente nuevo y el pedido no se pudo guardar, borra ese cliente recién creado para no dejarlo suelto (ver «Lo que falta»).
 
 ## La revisión: tres preguntas

@@ -39,6 +39,7 @@ owner.
 
 | # | Plan | State | Next step |
 |---|------|-------|-----------|
+| 1 | [WhatsApp: Andrés aprueba respondiendo](whatsapp-andres.md) | 🚧 construido en `feat/whatsapp-andres` | Lorenzo conecta su WhatsApp y prueba de punta a punta |
 
 ## To try
 
