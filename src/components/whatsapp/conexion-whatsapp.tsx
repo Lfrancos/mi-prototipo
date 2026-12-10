@@ -43,15 +43,37 @@ function Panel({ estado }: { estado: EstadoConexion }) {
     })
   }
   const esperando = pedido ?? estado.orden
+  const [prendiendo, setPrendiendo] = useState(false)
+
+  const prender = () => {
+    setError(null)
+    setPrendiendo(true)
+    acciones.prenderWhatsapp().then((r) => {
+      if (!r.ok) {
+        setPrendiendo(false)
+        setError(r.mensaje)
+      }
+    })
+  }
 
   if (!estado.prendido) {
     return (
       <Caja>
-        <p className="inline-block rounded-[4px] bg-aviso-fondo px-2 py-1 text-sm text-aviso">! El programa de WhatsApp está apagado</p>
+        <p className="inline-block rounded-[4px] bg-aviso-fondo px-2 py-1 text-sm text-aviso">! WhatsApp está apagado</p>
+        {prendiendo ? (
+          <p className="text-sm text-muted-foreground" aria-live="polite">
+            Prendiendo… en unos segundos aparece aquí el código QR.
+          </p>
+        ) : (
+          <Button size="sm" onClick={prender}>
+            Prender WhatsApp
+          </Button>
+        )}
         <p className="text-xs text-muted-foreground">
-          Se prende en el computador con <code className="font-mono">npm run whatsapp</code>. Cuando esté prendido,
-          aquí aparece el botón «Conectar». Mientras tanto, los mensajes esperan.
+          Mientras está apagado, los mensajes esperan. También se prende en el computador con{" "}
+          <code className="font-mono">npm run whatsapp</code>.
         </p>
+        <Error texto={error} />
       </Caja>
     )
   }

@@ -150,5 +150,8 @@ export function useAcciones() {
 
     /** whatsapp_estado: pide al programa de WhatsApp que se conecte o se desconecte. */
     ordenarWhatsapp: (orden: "conectar" | "desconectar") => ejecutar(null, () => servidor.ordenarWhatsapp(orden)),
+
+    /** Prende el programa de WhatsApp en el computador (solo con la app local). */
+    prenderWhatsapp: () => ejecutar(null, () => servidor.prenderWhatsapp()),
   }
 }

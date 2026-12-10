@@ -1,7 +1,7 @@
 "use server"
 
 // Las acciones que escriben en la base de datos (Server Actions: corren en el servidor).
-// Las 4 del tablero, más las 3 de WhatsApp (avisarAndres, guardarCelularAndres, ordenarWhatsapp).
+// Las 4 del tablero, más las 4 de WhatsApp (avisarAndres, guardarCelularAndres, ordenarWhatsapp, prenderWhatsapp).
 // La decisión que llega por WhatsApp la escribe el programa de whatsapp/, no la app (D-003).
 // Cada una devuelve { ok: true } o { ok: false, mensaje } con un texto claro para la persona,
 // y limpia la caché «tablas» para que todas las pantallas vean el dato nuevo.
@@ -10,13 +10,14 @@ import { updateTag } from "next/cache"
 
 import { base } from "./base/conexion"
 import { haciaBase, type FilaCliente, type FilaPedido } from "./base/traducir"
-import { ETIQUETA_TABLAS, leerTablasSinCache } from "./datos"
+import { ETIQUETA_TABLAS, leerTablasSinCache, leerWhatsapp } from "./datos"
 import type { FilasNuevas } from "./memoria"
 import { puedeMover } from "./movimientos"
 import { completar, USUARIO_ACTUAL, USUARIO_ANDRES, type Decision } from "./tablas"
 import type { OrdenWhatsapp } from "./tablas/avisos"
 import { tarjetaDe } from "./tablero"
-import { normalizarCelular, sePuedePedirAAndres, textoAviso } from "./whatsapp"
+import { prenderPrograma, sePuedePrenderAqui } from "./programa-whatsapp"
+import { normalizarCelular, programaPrendido, sePuedePedirAAndres, textoAviso } from "./whatsapp"
 
 export type Resultado<T = object> = ({ ok: true } & T) | { ok: false; mensaje: string }
 
@@ -209,6 +210,22 @@ export async function ordenarWhatsapp(orden: OrdenWhatsapp): Promise<Resultado> 
   return seguro(async () => {
     const { error } = await base().from("whatsapp_estado").update(haciaBase.ordenWhatsapp(orden)).eq("id", 1)
     if (error) return { ok: false, mensaje: mensajeDe(error) }
+    return { ok: true }
+  })
+}
+
+/** Botón «Prender WhatsApp»: prende el programa en el computador donde corre la app, y sale el QR. */
+export async function prenderWhatsapp(): Promise<Resultado> {
+  return seguro(async () => {
+    if (!sePuedePrenderAqui()) {
+      return {
+        ok: false,
+        mensaje: "Desde el sitio publicado no se puede prender. Prende el programa en el computador con npm run whatsapp.",
+      }
+    }
+    const { estado } = await leerWhatsapp()
+    if (programaPrendido(estado)) return { ok: true } // ya estaba prendido
+    prenderPrograma()
     return { ok: true }
   })
 }

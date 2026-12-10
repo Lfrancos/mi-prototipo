@@ -382,6 +382,11 @@ if (haySesionVinculada()) {
   log("Hay una sesión guardada: se conecta solo.")
   quiereConexion = true
   await conectar()
+} else if (process.env.WHATSAPP_CONECTAR_AL_PRENDER === "1") {
+  // Lo prendió el botón «Prender WhatsApp» de la app: se conecta de una vez y sale el QR.
+  log("Prendido desde la app: se prepara el QR.")
+  quiereConexion = true
+  await conectar()
 } else {
   log("Sin sesión. Esperando «Conectar» en la pantalla WhatsApp de la app.")
   await latido()
