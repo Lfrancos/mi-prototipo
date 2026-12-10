@@ -39,6 +39,7 @@ guarda (en S09 se simulaba).
 - El programa vuelve a leer la base y revisa las mismas reglas del tablero antes de guardar (`sePuedePedirAAndres`).
 - El tablero se refresca solo cada 4 s (`RefrescoSolo`), y el programa llama `/api/refrescar` para limpiar la caché.
 - El programa escribe en la base sin pasar por `src/lib/acciones.ts`: ver D-003.
+- Mensajes temporales: si el chat con Andrés los tiene, el programa manda con el mismo temporizador (si no, WhatsApp le muestra «quizás usa una versión antigua»). Lo aprende de los chats y mensajes, lo guarda en `.whatsapp-sesion/temporales.json`; si aún no lo sabe, toma el que Andrés usa por defecto.
 - Pedido rápido: COP 25 M (pasa el tope de 20 M; le toca a Andrés solo por monto), 0 horas, para el cliente de ejemplo con cupo, NIT y plazo que tenga más cupo libre.
 - «Prender WhatsApp» lanza el programa como proceso aparte desde la app local (`src/lib/programa-whatsapp.ts`); en Vercel no se puede y lo dice. El programa escribe en `.whatsapp.log`.
 - Los avisos viajan con las tablas del tablero (`Tablas.avisos`, misma caché); el programa llama `/api/refrescar` también al mandar o fallar un aviso.
@@ -60,3 +61,4 @@ guarda (en S09 se simulaba).
 
 - 2026-12-10 · Construido en una sesión (Claude): migración 004 aplicada, app, programa y pruebas (`src/lib/whatsapp.test.ts`). `npm test`, `npm run lint` y `npx tsc --noEmit` pasan. Probado en local: el botón deja el aviso en la base y la pantalla se actualiza sola tras `/api/refrescar`. Falta la prueba con WhatsApp real.
 - 2026-12-10 · Lorenzo lo probó de punta a punta con WhatsApp real. Pidió dejarlo en la rama, sin merge a `main`.
+- 2026-12-10 · Lorenzo vio «Este mensaje no desaparecerá» en el chat de Andrés (mensajes temporales activos). El programa ahora manda con el temporizador del chat.

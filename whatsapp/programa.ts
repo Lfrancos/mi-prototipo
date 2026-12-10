@@ -65,6 +65,71 @@ const esperar = (ms: number) => new Promise((r) => setTimeout(r, ms))
 const digitos = (jid: string | null | undefined) =>
   jid && jid.endsWith("@s.whatsapp.net") ? jidNormalizedUser(jid).split("@")[0] : null
 
+/* ---------- Mensajes temporales ---------- */
+// Si el chat con Andrés tiene mensajes temporales, el celular de una persona manda cada mensaje con ese
+// temporizador. Si el programa no lo hace, WhatsApp le muestra a Andrés «Este mensaje no desaparecerá:
+// quien lo envía quizás usa una versión antigua». Aquí se aprende el temporizador de cada chat (al conectar,
+// cuando cambia y en cada mensaje que llega) y se guarda junto a la sesión, para no olvidarlo al reiniciar.
+
+const TEMPORALES_JSON = resolve(SESION_DIR, "temporales.json")
+/** Número (solo dígitos) → segundos del temporizador. 0 = el chat no tiene mensajes temporales. */
+const temporales = new Map<string, number>(
+  existsSync(TEMPORALES_JSON) ? Object.entries(JSON.parse(readFileSync(TEMPORALES_JSON, "utf8")) as Record<string, number>) : [],
+)
+
+/** El número de un chat, aunque WhatsApp lo nombre con su identificador nuevo (@lid). */
+async function numeroDelChat(jid: string | null | undefined): Promise<string | null> {
+  if (!jid) return null
+  if (jid.endsWith("@lid") && sock) {
+    try {
+      return digitos(await sock.signalRepository.lidMapping.getPNForLID(jid))
+    } catch {
+      return null
+    }
+  }
+  return digitos(jid)
+}
+
+async function recordarTemporal(jid: string | null | undefined, segundos: number | null | undefined) {
+  if (segundos === undefined) return
+  const numero = await numeroDelChat(jid)
+  if (!numero || temporales.get(numero) === (segundos ?? 0)) return
+  temporales.set(numero, segundos ?? 0)
+  await writeFile(TEMPORALES_JSON, JSON.stringify(Object.fromEntries(temporales))).catch(() => {})
+}
+
+/** El temporizador que trae un mensaje que llegó (o que yo mandé desde el celular). */
+function temporalDelMensaje(m: WAMessage): number | undefined {
+  const msg = m.message?.ephemeralMessage?.message ?? m.message
+  if (!msg) return undefined
+  for (const parte of Object.values(msg)) {
+    const exp = (parte as { contextInfo?: { expiration?: number | null } } | null)?.contextInfo?.expiration
+    if (typeof exp === "number") return exp
+  }
+  return undefined
+}
+
+/**
+ * Si todavía no se sabe el temporizador del chat (al reconectar WhatsApp no repite la lista de chats), se toma
+ * el que Andrés usa por defecto en sus chats nuevos. Es una suposición: el primer mensaje que llegue de ese chat
+ * (o que Lorenzo escriba ahí desde su celular) la corrige.
+ */
+async function suponerTemporal(jid: string, numero: string) {
+  try {
+    const [r] = ((await sock?.fetchDisappearingDuration(jid)) ?? []) as { disappearing_mode?: { duration?: number } }[]
+    const segundos = r?.disappearing_mode?.duration
+    if (segundos) await recordarTemporal(`${numero}@s.whatsapp.net`, segundos)
+  } catch {
+    // sin dato: el mensaje sale normal
+  }
+}
+
+/** Las opciones de envío para ese número: con su temporizador si el chat lo tiene. */
+const conTemporal = (numero: string | null) => {
+  const segundos = numero ? temporales.get(numero) : undefined
+  return segundos ? { ephemeralExpiration: segundos } : {}
+}
+
 /* ---------- La base ---------- */
 
 async function celularDeAndres(): Promise<string | null> {
@@ -169,7 +234,8 @@ async function enviarPendientes() {
         continue
       }
 
-      const enviado = await sock.sendMessage(existe.jid, { text: a.texto })
+      if (!temporales.has(celular)) await suponerTemporal(existe.jid, celular)
+      const enviado = await sock.sendMessage(existe.jid, { text: a.texto }, conTemporal(celular))
       const waId = enviado?.key.id ?? null
       if (waId) propios.add(waId)
       await db.from("avisos").update(haciaBase.avisoEnviado({ celular, waId })).eq("id", a.id)
@@ -208,7 +274,7 @@ async function numeroDe(m: WAMessage): Promise<string | null> {
 
 async function contestar(m: WAMessage, texto: string) {
   if (!sock || !m.key.remoteJid) return
-  const r = await sock.sendMessage(m.key.remoteJid, { text: texto }, { quoted: m })
+  const r = await sock.sendMessage(m.key.remoteJid, { text: texto }, { quoted: m, ...conTemporal(await numeroDelChat(m.key.remoteJid)) })
   if (r?.key.id) propios.add(r.key.id)
 }
 
@@ -365,7 +431,19 @@ async function conectar() {
     }
   })
 
+  // Los temporizadores de los chats: al conectar, cuando alguien los cambia y en cada mensaje.
+  s.ev.on("messaging-history.set", ({ chats }) => {
+    for (const c of chats) void recordarTemporal(c.id, c.ephemeralExpiration ?? 0)
+  })
+  s.ev.on("chats.upsert", (chats) => {
+    for (const c of chats) void recordarTemporal(c.id, c.ephemeralExpiration)
+  })
+  s.ev.on("chats.update", (cambios) => {
+    for (const c of cambios) if ("ephemeralExpiration" in c) void recordarTemporal(c.id, c.ephemeralExpiration)
+  })
+
   s.ev.on("messages.upsert", ({ messages, type }) => {
+    for (const m of messages) void recordarTemporal(m.key.remoteJid, temporalDelMensaje(m))
     if (type !== "notify") return
     for (const m of messages) {
       manejarMensaje(m).catch((e) => log("Error al leer una respuesta:", e instanceof Error ? e.message : e))
