@@ -2,7 +2,7 @@
 // Lógica pura, sin React. Usa las reglas de reglas.ts y las decisiones guardadas.
 
 import type { PedidoCompleto, Sede } from "./tablas"
-import { clasificar, type Decide, type Estado, type Motivo } from "./reglas"
+import { clasificar, hayQueEscribir, hayQueLlamar, type Decide, type Estado, type Motivo } from "./reglas"
 
 /* ---------- Personas ---------- */
 
@@ -81,6 +81,8 @@ export type Tarjeta = {
   /** A quién le toca. null = ya está decidido. */
   responsable: Responsable | null
   estado: EstadoTarjeta
+  /** La marca de 3 días (72 horas o más sin decisión): la tarjeta se resalta. Nunca en aprobados ni rechazados. */
+  tresDias: boolean
   motivos: Motivo[]
   carteraVencida: boolean
   /** Lo siguiente que hay que hacer, en una línea. null = nada. */
@@ -97,28 +99,30 @@ export function tarjetaDe(pedido: PedidoCompleto): Tarjeta {
   const base = { pedido, motivos: c.motivos, carteraVencida: pedido.carteraVencida }
 
   if (decision === "aprobado") {
-    return { ...base, columna: "aprobado", responsable: null, estado: "aprobado", accion: { texto: `En la cola de ${pedido.sede}`, decide: "regla" } }
+    return { ...base, columna: "aprobado", responsable: null, estado: "aprobado", tresDias: false, accion: { texto: `En la cola de ${pedido.sede}`, decide: "regla" } }
   }
   if (decision === "rechazado") {
-    return { ...base, columna: "rechazado", responsable: null, estado: "rechazado", accion: null }
+    return { ...base, columna: "rechazado", responsable: null, estado: "rechazado", tresDias: false, accion: null }
   }
   if (c.bloque === "falta-dato") {
-    return { ...base, columna: "falta-dato", responsable: "vendedor", estado: c.estado, accion: { texto: `Pedir ${datosQueFaltan(pedido)} al vendedor`, decide: "persona" } }
+    return { ...base, columna: "falta-dato", responsable: "vendedor", estado: c.estado, tresDias: c.tresDias, accion: { texto: `Pedir ${datosQueFaltan(pedido)} al vendedor`, decide: "persona" } }
   }
 
   const responsable: Responsable = c.bloque === "andres" ? "andres" : "sandra-marcela"
+  // La acción sale de las horas y el valor, no del nombre del estado:
+  // así la marca de 3 días no cambia qué se le pide a Sandra.
   let accion: Accion
-  if (c.estado === "paso-48") {
+  if (hayQueLlamar(pedido)) {
     accion = { texto: "Llamar a Andrés y avisar al vendedor", decide: "persona" }
   } else if (responsable === "andres") {
-    accion = c.estado === "paso-24"
+    accion = hayQueEscribir(pedido)
       ? { texto: "Escribirle a Andrés Molina", decide: "persona" }
       : { texto: "Esperar la decisión de Andrés", decide: "persona" }
   } else {
     accion = { texto: "Aprobar o rechazar", decide: "persona" }
   }
 
-  return { ...base, columna: "aprobar", responsable, estado: c.estado, accion }
+  return { ...base, columna: "aprobar", responsable, estado: c.estado, tresDias: c.tresDias, accion }
 }
 
 /* ---------- Filtro «Le toca a» ---------- */

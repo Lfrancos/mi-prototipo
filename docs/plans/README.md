@@ -39,7 +39,7 @@ owner.
 
 | # | Plan | State | Next step |
 |---|------|-------|-----------|
-| 1 | [Días esperando](dias-esperando.md) | 🚧 Fase 1 de 3 publicada 2026-12-09 (PR #5) | Build Phase 2 |
+| 1 | [Días esperando](dias-esperando.md) | 🚧 Fase 2 de 3 publicada 2026-12-09 (PR #6; la fase 1 salió en el PR #5). AC-3 sin ver en una tarjeta hasta que exista E-013, aceptado en la Decisión 8 | Build Phase 3 |
 
 ## To try
 
@@ -53,6 +53,12 @@ Phase Log gets a dated "checked by" line.
   3. Buscar la tarjeta E-001: dice «6 h», sin días, porque lleva menos de un día.
   4. Hacer clic en la tarjeta E-004 para abrir su detalle: dice «Esperando: 2 días · 52 h», lo mismo que la tarjeta.
   5. Todavía no hay ninguna tarjeta resaltada en rojo: eso llega con las fases 2 y 3.
+- **[Días esperando](dias-esperando.md), fase 2: la regla de 3 días y el resaltado** (PR #6, 2026-12-09). Solo mirar; no hace falta tocar ningún botón.
+  1. Abrir https://mi-prototipo.vercel.app y entrar a «Reglas».
+  2. En la sección «Tiempos» hay cuatro marcas: 0 h, 24 h, 48 h y la nueva, «72 h · !!! Pasó 3 días». Debajo dice «Regla decidida por Lorenzo Franco Serna el 2026-12-09. No sale de la política de crédito original.»
+  3. Volver al tablero: todavía no hay ninguna tarjeta resaltada en rojo, y está bien. Ninguna solicitud de ejemplo llega a 72 horas hasta que exista E-013, que entra con la fase 3 y el archivo de la base que aplica Lorenzo.
+  4. La tarjeta E-004 sigue igual que antes: «!! +48 h», «2 días · 52 h» y «Llamar a Andrés y avisar al vendedor».
+  5. Mejor no crear un pedido de prueba desde «Agregar pedido» por ahora: el siguiente número que da la base es E-013, y ese es el que la fase 3 reserva para el ejemplo.
 
 ## Next
 

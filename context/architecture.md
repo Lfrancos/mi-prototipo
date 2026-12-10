@@ -24,12 +24,13 @@ src/
     datos.ts           lecturas, con caché
     acciones.ts        las 4 Server Actions que escriben
     memoria.ts         puente del navegador: useTablas(), useAcciones(), cambio optimista
-    reglas.ts          las reglas del brief y la lista PENDIENTES
+    reglas.ts          las reglas del brief (24 h, 48 h, la marca de 3 días) y la lista PENDIENTES
     tablero.ts         en qué columna cae cada pedido y a quién le toca
     movimientos.ts     qué se puede arrastrar y a dónde
     nuevo-pedido.ts    validación del formulario
     borrador.ts        la plantilla del mensaje
     espera.ts          el texto de la espera («2 días · 52 h»); lo usan la tarjeta y el detalle
+    registros-del-brief.ts   los 13 registros de BRIEF.md sección 6, caso fijo de las pruebas (la app no lo importa)
     *.test.ts          las pruebas, junto a la lógica que prueban
 pruebas/preparar.mjs   prepara `npm test` (importar sin extensión y el alias `@/`)
 supabase/migrations/   el esquema en SQL: 001 (tablas, candados, datos de ejemplo), 002 (permisos)
@@ -47,7 +48,9 @@ Cuatro tablas en el esquema `public`; un esquema `privado` guarda los contadores
 - La fecha de una decisión la pone un disparador de la base, no el código.
 - Row Level Security activado sin políticas, y `anon` / `authenticated` sin permisos (migración 002): solo entra el servidor con la clave secreta.
 - No hay herramienta de migraciones configurada (no existe `supabase/config.toml`): los archivos SQL se aplican a mano.
-- El estado de un pedido, a quién le toca y si pasó 24 o 48 horas no se guardan; se calculan.
+- El estado de un pedido, a quién le toca y si pasó 24 horas, 48 horas o 3 días no se guardan; se calculan.
+- La marca de 3 días (`tresDias`, 72 horas o más sin decisión) sale de `clasificar()` y llega a la tarjeta por `tarjetaDe()`. Reemplaza en pantalla a la etiqueta de 24 o 48 horas; en «falta un dato» se suma. Lo que hay que hacer no sale del nombre del estado: sale de `hayQueEscribir()` y `hayQueLlamar()` (`src/lib/reglas.ts`; D-002 en [DECISIONS.md](../docs/decisions/DECISIONS.md)).
+- Hasta que se aplique la migración de E-013 (fase 3 de [Días esperando](../docs/plans/dias-esperando.md)), la base trae 12 pedidos de ejemplo y el brief 13: ningún pedido de ejemplo pasa de 52 h, así que el borde rojo y la espera en rojo de la tarjeta solo los cubren las pruebas. La etiqueta «!!! +3 días» sí se puede ver sin escribir nada, en la vista previa «Así quedaría» de «Agregar pedido» (esa vista previa lleva la etiqueta, no el borde). Un pedido creado desde el prototipo con 72 horas o más sale resaltado en el tablero.
 
 ## Cómo fluye una lectura
 
@@ -71,6 +74,6 @@ Por el `"use cache"`, `npm run build` también lee la base al compilar.
 
 ## Lo que se sabe que falta
 
-- Las pruebas automáticas apenas empiezan: `npm test` solo cubre el texto de la espera (`src/lib/espera.test.ts`). Las reglas, el tablero y los movimientos todavía no tienen pruebas.
+- Las pruebas automáticas apenas empiezan: `npm test` cubre el texto de la espera (`src/lib/espera.test.ts`), la marca de 3 días con las marcas de 24 y 48 horas (`src/lib/reglas.test.ts`) y el tablero con los 13 registros del brief (`src/lib/tablero.test.ts`). A quién le toca cada excepción solo se prueba por esos 13 registros; los movimientos, el formulario y el borrador todavía no tienen pruebas.
 - «Agregar pedido» con cliente nuevo guarda en dos pasos, no en una sola operación ([DATOS.md](../DATOS.md), «Lo que falta»).
 - Los nombres y roles de las personas están dos veces: tabla `usuarios` y `PERSONAS` en `src/lib/tablero.ts` (DATOS.md, pregunta 1).

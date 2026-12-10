@@ -355,7 +355,7 @@ function TarjetaPedido({
   acabaDeArrastrar: () => boolean
   destacada?: boolean
 }) {
-  const { pedido, estado, motivos, accion, columna, responsable } = tarjeta
+  const { pedido, estado, tresDias, motivos, accion, columna, responsable } = tarjeta
   const guardando = useAcciones().guardando(pedido.id)
   const arrastrable = sePuedeArrastrar(tarjeta) && !guardando
   const { ref, isDragging } = useDraggable({ id: pedido.id, disabled: !arrastrable })
@@ -378,7 +378,9 @@ function TarjetaPedido({
           if (acabaDeArrastrar()) e.preventDefault()
         }}
         className={cn(
-          "block space-y-2 rounded-[4px] border bg-card p-3 shadow-xs transition-colors select-none hover:border-foreground/40 focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:outline-none",
+          "block space-y-2 rounded-[4px] bg-card shadow-xs transition-colors select-none focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:outline-none",
+          // La marca de 3 días: borde rojo de 2 px (1 px menos de relleno, para que la tarjeta mida lo mismo).
+          tresDias ? "border-2 border-vencido p-[11px]" : "border p-3 hover:border-foreground/40",
           arrastrable && "cursor-grab active:cursor-grabbing",
           isDragging && "opacity-60 shadow-lg",
           esMia && "bg-mia",
@@ -395,7 +397,11 @@ function TarjetaPedido({
           {guardando ? (
             <span className="text-[11px] text-muted-foreground">Guardando…</span>
           ) : (
-            <EtiquetaEstado estado={estado} corto />
+            <span className="flex flex-wrap justify-end gap-1">
+              <EtiquetaEstado estado={estado} corto />
+              {/* En «falta un dato» la tarjeta conserva su etiqueta y suma la de 3 días. */}
+              {tresDias && estado !== "paso-72" && <EtiquetaEstado estado="paso-72" corto />}
+            </span>
           )}
         </div>
 
@@ -408,7 +414,7 @@ function TarjetaPedido({
             {enCurso && (
               <>
                 <span aria-hidden>·</span>
-                <span className="font-mono">{textoEspera(pedido.horasEsperando)}</span>
+                <span className={cn("font-mono", tresDias && "font-semibold text-vencido")}>{textoEspera(pedido.horasEsperando)}</span>
               </>
             )}
           </p>

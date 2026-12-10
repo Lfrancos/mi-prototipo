@@ -38,6 +38,8 @@ export const ESTADO: Record<EstadoTarjeta, { texto: string; corto: string; clase
   "en-plazo": { texto: "○ En plazo", corto: "○ En plazo", clase: "border border-foreground/15 text-muted-foreground" },
   "paso-24": { texto: "! Pasó 24 horas", corto: "! +24 h", clase: "bg-aviso-fondo text-aviso" },
   "paso-48": { texto: "!! Pasó 48 horas", corto: "!! +48 h", clase: "bg-vencido-fondo text-vencido" },
+  // La marca de 3 días (BRIEF sección 4, regla nueva del 2026-12-09). Reemplaza a la de 24 o 48 horas.
+  "paso-72": { texto: "!!! Pasó 3 días", corto: "!!! +3 días", clase: "bg-vencido-fondo text-vencido" },
   "falta-dato": { texto: "? Falta un dato", corto: "? Falta dato", clase: "bg-aviso-fondo text-aviso" },
   aprobado: { texto: "✓ Aprobado", corto: "✓ Aprobado", clase: "bg-aprobado-fondo text-aprobado" },
   rechazado: { texto: "✕ Rechazado", corto: "✕ Rechazado", clase: "bg-foreground text-background" },
