@@ -47,7 +47,7 @@ export function NuevoPedido({ enModal = false }: { enModal?: boolean }) {
     setIntentado(true)
     if (!filas || guardando) return
     setErrorBase(null)
-    // Se guarda en la base; el número del pedido lo pone la base (E-013, E-014…).
+    // Se guarda en la base; el número del pedido lo pone la base (el que siga en su contador, por ejemplo E-014).
     empezar(async () => {
       const r = await acciones.crearPedido(filas)
       if (r.ok) router.replace(`/?creado=${r.pedidoId}`, { scroll: false })

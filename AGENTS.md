@@ -46,7 +46,7 @@ Prototipo de un curso: el tablero de aprobación de crédito de Ferremax (empres
 
 - Vercel, proyecto `mi-prototipo`, conectado al repositorio de GitHub. Cada push a `main` compila y publica en https://mi-prototipo.vercel.app. No hay `vercel.json` ni CI propio (`.github/` no existe). `main` no tiene protección.
 - Las dos variables de la base están en Vercel desde el 2026-12-09 (las agregó el dueño). Antes de eso toda compilación fallaba: `npm run build` lee la base al compilar. `SUPABASE_SECRET_KEY` está solo en producción: las vistas previas de Vercel (una por PR) no la tienen y su compilación falla. Esa revisión en rojo no dice nada del cambio; no la tomes como puerta hasta que exista una base de prueba para las vistas previas.
-- Solo se encontró una base de datos (la de `.env.local`). No hay base de prueba, ni script de datos de prueba aparte de la migración 001.
+- Solo se encontró una base de datos (la de `.env.local`). No hay base de prueba, ni script de datos de prueba aparte de las migraciones 001 (12 clientes y 12 pedidos de ejemplo) y 003 (el ejemplo 13: C-013 y E-013). La 003 la aplica el dueño a mano (`supabase/guia-aplicar-003.md`); si está aplicada o no solo se ve en la base (leyendo `/datos`).
 - Las etiquetas `sesion-1` y `sesion-2` son el punto de partida de los estudiantes (README). No se mueven ni se borran.
 
 ## Zonas sensibles
@@ -164,7 +164,9 @@ first. The answer is a dated Decision in the plan. Nothing here is built
 without that Decision, and nobody is asked a second time at the merge.
 
 - **Database schema and migrations:** `supabase/migrations/`. Plain SQL
-  applied by hand to the only database; 001 also loads the sample rows.
+  applied by hand to the only database; 001 also loads the sample rows
+  and 003 adds the thirteenth (C-013, E-013; owner guide:
+  `supabase/guia-aplicar-003.md`).
   A wrong migration loses or corrupts the data everyone sees. Never run
   one; never edit an applied one (add a new numbered file).
 - **Writes to the database:** `src/lib/acciones.ts` (the only code that
@@ -226,7 +228,7 @@ What Claude needs to do the whole job alone with `/drive`.
 - A test database separate from production: **missing.** Only one
   database was found (`.env.local`; no second env file, no local
   Supabase config). Needs a second Supabase project or branch with
-  migrations 001 and 002 applied; where it lives is the owner's decision.
+  migrations 001, 002 and 003 applied; where it lives is the owner's decision.
 - A way for the agent to log in without real credentials (test accounts):
   **ready.** The app has no login; the user is fixed to Sandra
   (`USUARIO_ACTUAL`, `src/lib/tablas/usuarios.ts`).

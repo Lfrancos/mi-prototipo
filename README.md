@@ -95,7 +95,7 @@ clientes 1 ──< pedidos 1 ──o aprobaciones >── 1 usuarios
 | `pedidos` | Cada pedido, con `clienteId` para saber de quién es. | [src/lib/tablas/pedidos.ts](src/lib/tablas/pedidos.ts) |
 | `aprobaciones` | Quién aprobó o rechazó qué pedido, y cuándo. Empieza vacía. | [src/lib/tablas/aprobaciones.ts](src/lib/tablas/aprobaciones.ts) |
 
-Los archivos tienen la forma de cada tabla. Las filas viven en la base de datos y se crean con [supabase/migrations/001_primeras_tablas.sql](supabase/migrations/001_primeras_tablas.sql). Todos los datos son inventados.
+Los archivos tienen la forma de cada tabla. Las filas viven en la base de datos y se crean con [supabase/migrations/001_primeras_tablas.sql](supabase/migrations/001_primeras_tablas.sql); el ejemplo número 13 (E-013) lo agrega [supabase/migrations/003_ejemplo_e_013.sql](supabase/migrations/003_ejemplo_e_013.sql). Todos los datos son inventados.
 
 ## Dónde está cada cosa
 
@@ -119,7 +119,7 @@ El prototipo ya está conectado a Supabase. Lo que muevas se queda aunque recarg
 
 - **Leer:** `src/lib/datos.ts` lee las 4 tablas en el servidor y se las pasa a las pantallas, que siguen usando `useTablas()` y `completar()`. Lo leído se guarda en caché con la etiqueta «tablas».
 - **Escribir:** las 4 acciones (`decidir`, `cambiarCartera`, `marcarEnviado`, `crearPedido`) son Server Actions en `src/lib/acciones.ts`. Cada una escribe en la base y limpia la caché, así el dato nuevo se ve de una vez.
-- **Los id** los pone la base (`E-013`, `C-013`, `A-001`). La fecha de cada decisión, también.
+- **Los id** los pone la base (por ejemplo `E-014`, `C-014`, `A-001`). La fecha de cada decisión, también.
 - **Las claves** viven solo en el servidor (`.env.local`). El navegador nunca habla directo con la base.
 - **Si la base rechaza algo** (por ejemplo, decidir dos veces el mismo pedido), la pantalla muestra un mensaje claro y la tarjeta vuelve a su lugar.
 
