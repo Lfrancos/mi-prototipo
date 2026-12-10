@@ -24,7 +24,11 @@ guarda (en S09 se simulaba).
 4. **El mensaje lleva el cupo**, como el de S09: valor, cupo, abiertos, cuánto le queda, plazo, cartera,
    por qué le toca y cuánto lleva.
 
+5. **Conectar desde la pantalla** (pedido el mismo día): botón «Conectar», el QR en la pantalla «WhatsApp», «✓ Conectado» y botón «Desconectar». Migración 005.
+
 ## Lo que Claude decidió (técnico, una línea cada una)
+
+- La pantalla no habla con el programa: deja la orden en `whatsapp_estado.orden` y el programa la lee cada 1,5 s; el QR viaja en `whatsapp_estado.qr`. «Desconectar» cierra la sesión en WhatsApp y borra las llaves.
 
 - El programa corre en el computador de Lorenzo (`npm run whatsapp`): Vercel no puede tener una conexión prendida todo el tiempo.
 - Baileys 7.2.0 (ya estable; maneja los contactos que WhatsApp identifica con @lid), sin `printQRInTerminal`: el QR lo dibuja `qrcode` en la terminal y en `.whatsapp-qr.png`.
@@ -37,8 +41,8 @@ guarda (en S09 se simulaba).
 
 ## Cómo probarlo (Lorenzo)
 
-1. En la terminal: `npm run whatsapp`. Escanear el QR con WhatsApp › Dispositivos vinculados › Vincular un dispositivo.
-2. Abrir la app, menú «WhatsApp»: debe decir «✓ Prendido». Poner el celular de quien hace de Andrés.
+1. En la terminal: `npm run whatsapp` (el programa queda esperando).
+2. Abrir la app, menú «WhatsApp», pulsar «Conectar WhatsApp» y escanear el QR que aparece ahí (WhatsApp › Dispositivos vinculados › Vincular un dispositivo). Debe decir «✓ Conectado». Poner el celular de quien hace de Andrés. «Desconectar» desvincula el celular.
 3. «Agregar pedido» de más de COP 20 millones (o abrir E-013 y «Pedirle la decisión a Andrés por WhatsApp»).
 4. Al celular de Andrés llega la ficha. Responder «1».
 5. En unos segundos la tarjeta pasa sola a «Aprobados» y el detalle dice «Aprobó: Andrés Molina, por WhatsApp».

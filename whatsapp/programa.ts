@@ -2,6 +2,8 @@
 //
 //   npm run whatsapp
 //
+// · Espera el botón «Conectar» de la pantalla WhatsApp (o se conecta solo si ya hay sesión guardada). Deja el
+//   QR en la base para que la pantalla lo dibuje; «Desconectar» desvincula el celular y borra la sesión.
 // · Se conecta a WhatsApp con Baileys, desde el celular que escanee el QR (hoy, el de Lorenzo).
 // · Cada 3 s busca en la base los avisos «pendientes» que dejó la app y los manda al celular de Andrés
 //   (usuarios.celular, se cambia en /whatsapp).
@@ -14,6 +16,7 @@
 // Si el celular de Andrés es el mismo número conectado, los mensajes llegan al chat «Tú» y se responde ahí.
 // Plan: docs/plans/whatsapp-andres.md. Por qué escribe aquí y no en src/lib/acciones.ts: D-003.
 
+import { existsSync, readFileSync } from "node:fs"
 import { rm, writeFile } from "node:fs/promises"
 import { resolve } from "node:path"
 
@@ -43,13 +46,17 @@ const APPS = (process.env.WHATSAPP_REFRESCAR ?? "http://localhost:3000,https://m
   .map((u) => u.trim())
   .filter(Boolean)
 const CADA_MS = 3_000
+const ORDEN_MS = 1_500
 const ENTRE_ENVIOS_MS = 2_000
 
 let sock: WASocket | null = null
 let conectado = false
 let miNumero: string | null = null
+let qrActual: string | null = null
 let enviando = false
 let intentos = 0
+/** true mientras alguien quiere estar conectado (se pidió Conectar, o ya había sesión guardada). */
+let quiereConexion = false
 /** Los mensajes que mandó este programa: no se leen como respuesta (importa en el chat «Tú»). */
 const propios = new Set<string>()
 
@@ -69,8 +76,47 @@ async function celularDeAndres(): Promise<string | null> {
 async function latido() {
   const { error } = await base()
     .from("whatsapp_estado")
-    .upsert(haciaBase.whatsappEstado({ conectado, numero: miNumero, latido: new Date().toISOString() }))
+    .upsert(haciaBase.whatsappEstado({ conectado, numero: miNumero, latido: new Date().toISOString(), qr: qrActual }))
   if (error) log("No se pudo dejar el latido:", error.message)
+}
+
+/** Lo que pidió la pantalla «WhatsApp» (Conectar / Desconectar). Se cumple y se borra. */
+async function revisarOrden() {
+  const db = base()
+  const { data, error } = await db.from("whatsapp_estado").select("orden").eq("id", 1).maybeSingle()
+  if (error || !data?.orden) return
+  const orden = data.orden as "conectar" | "desconectar"
+  await db.from("whatsapp_estado").update(haciaBase.ordenWhatsapp(null)).eq("id", 1).eq("orden", orden)
+
+  if (orden === "conectar") {
+    if (quiereConexion) return // ya está conectado o esperando el QR
+    log("La pantalla pidió conectar.")
+    quiereConexion = true
+    intentos = 0
+    await conectar()
+  } else {
+    log("La pantalla pidió desconectar: se desvincula el celular.")
+    await desconectar()
+  }
+}
+
+/** Cierra la sesión en WhatsApp (el celular deja de estar vinculado) y borra las llaves guardadas. */
+async function desconectar() {
+  quiereConexion = false
+  const s = sock
+  sock = null
+  conectado = false
+  miNumero = null
+  qrActual = null
+  if (s) {
+    try {
+      await s.logout()
+    } catch {
+      s.end(undefined)
+    }
+  }
+  await rm(SESION_DIR, { recursive: true, force: true })
+  await latido()
 }
 
 /** Le pide a la app que lea de nuevo la base. Si una no responde (p. ej. la local apagada), no pasa nada. */
@@ -250,14 +296,19 @@ async function conectar() {
   s.ev.on("creds.update", saveCreds)
 
   s.ev.on("connection.update", async (u) => {
+    if (s !== sock) return // un socket viejo (se desconectó o se reemplazó)
     if (u.qr) {
+      // El QR va a la base (la pantalla «WhatsApp» lo dibuja), a la terminal y a un archivo.
+      qrActual = u.qr
+      await latido()
       await writeFile(QR_PNG, await QRCode.toBuffer(u.qr, { width: 360, margin: 2 }))
       console.log(await QRCode.toString(u.qr, { type: "terminal", small: true }))
-      log(`Escanea el QR con WhatsApp (Dispositivos vinculados › Vincular un dispositivo). También está en ${QR_PNG}`)
+      log("Escanea el QR (en la pantalla «WhatsApp» de la app, aquí arriba o en .whatsapp-qr.png).")
     }
     if (u.connection === "open") {
       conectado = true
       intentos = 0
+      qrActual = null
       miNumero = digitos(jidNormalizedUser(s.user?.id))
       await rm(QR_PNG, { force: true })
       log(`Conectado. Los mensajes salen desde +${miNumero}.`)
@@ -265,19 +316,33 @@ async function conectar() {
     }
     if (u.connection === "close") {
       conectado = false
-      await latido()
+      qrActual = null
       const codigo = (u.lastDisconnect?.error as { output?: { statusCode?: number } } | undefined)?.output?.statusCode
-      if (codigo === DisconnectReason.loggedOut) {
-        log("Se cerró la sesión desde el celular: se borra y se pide un QR nuevo.")
-        await rm(SESION_DIR, { recursive: true, force: true })
-      } else if (codigo === DisconnectReason.connectionReplaced) {
+      if (codigo === DisconnectReason.connectionReplaced) {
         log("Otra copia del programa tomó la sesión. Este se apaga.")
+        await latido()
         process.exit(1)
       }
-      intentos++
-      const espera = Math.min(3_000 * 2 ** (intentos - 1), 300_000)
+      if (codigo === DisconnectReason.loggedOut) {
+        log("Se desvinculó desde el celular. Para volver: «Conectar» en la pantalla WhatsApp.")
+        await rm(SESION_DIR, { recursive: true, force: true })
+        quiereConexion = false
+      } else if (!state.creds.me && codigo !== DisconnectReason.restartRequired) {
+        log("Nadie escaneó el código a tiempo. Para volver: «Conectar» en la pantalla WhatsApp.")
+        quiereConexion = false
+      }
+      await latido()
+      if (!quiereConexion) {
+        sock = null
+        return
+      }
+      // Justo después de escanear, WhatsApp pide reiniciar (515): se vuelve a entrar de una vez.
+      intentos = codigo === DisconnectReason.restartRequired ? 0 : intentos + 1
+      const espera = intentos === 0 ? 0 : Math.min(3_000 * 2 ** (intentos - 1), 300_000)
       log(`Conexión caída (${codigo ?? "sin código"}). Reintento en ${Math.round(espera / 1000)} s.`)
-      setTimeout(() => void conectar(), espera)
+      setTimeout(() => {
+        if (quiereConexion) void conectar()
+      }, espera)
     }
   })
 
@@ -291,6 +356,7 @@ async function conectar() {
 
 async function apagar() {
   conectado = false
+  qrActual = null
   await latido()
   process.exit(0)
 }
@@ -298,7 +364,28 @@ async function apagar() {
 process.on("SIGINT", () => void apagar())
 process.on("SIGTERM", () => void apagar())
 
+/** Hay un celular ya vinculado (no solo llaves a medias de un QR que nadie escaneó). */
+function haySesionVinculada() {
+  const archivo = resolve(SESION_DIR, "creds.json")
+  if (!existsSync(archivo)) return false
+  try {
+    return Boolean(JSON.parse(readFileSync(archivo, "utf8")).me)
+  } catch {
+    return false
+  }
+}
+
 log("Programa de WhatsApp de Ferremax (prototipo). Ctrl+C para apagarlo.")
-await conectar()
+// Una orden vieja (de cuando estaba apagado) no se cumple sola al prender.
+await base().from("whatsapp_estado").update(haciaBase.ordenWhatsapp(null)).eq("id", 1)
+if (haySesionVinculada()) {
+  log("Hay una sesión guardada: se conecta solo.")
+  quiereConexion = true
+  await conectar()
+} else {
+  log("Sin sesión. Esperando «Conectar» en la pantalla WhatsApp de la app.")
+  await latido()
+}
+setInterval(() => void revisarOrden(), ORDEN_MS)
 setInterval(() => void enviarPendientes(), CADA_MS)
 setInterval(() => void latido(), LATIDO_MS)

@@ -1,7 +1,7 @@
 "use server"
 
 // Las acciones que escriben en la base de datos (Server Actions: corren en el servidor).
-// Las 4 del tablero, más las 2 de WhatsApp (avisarAndres, guardarCelularAndres).
+// Las 4 del tablero, más las 3 de WhatsApp (avisarAndres, guardarCelularAndres, ordenarWhatsapp).
 // La decisión que llega por WhatsApp la escribe el programa de whatsapp/, no la app (D-003).
 // Cada una devuelve { ok: true } o { ok: false, mensaje } con un texto claro para la persona,
 // y limpia la caché «tablas» para que todas las pantallas vean el dato nuevo.
@@ -14,6 +14,7 @@ import { ETIQUETA_TABLAS, leerTablasSinCache } from "./datos"
 import type { FilasNuevas } from "./memoria"
 import { puedeMover } from "./movimientos"
 import { completar, USUARIO_ACTUAL, USUARIO_ANDRES, type Decision } from "./tablas"
+import type { OrdenWhatsapp } from "./tablas/avisos"
 import { tarjetaDe } from "./tablero"
 import { normalizarCelular, sePuedePedirAAndres, textoAviso } from "./whatsapp"
 
@@ -197,5 +198,17 @@ export async function guardarCelularAndres(texto: string): Promise<Resultado<{ c
     if (!data?.length) return { ok: false, mensaje: "No se encontró a Andrés Molina en la base." }
     updateTag(ETIQUETA_TABLAS)
     return { ok: true, celular }
+  })
+}
+
+/**
+ * whatsapp_estado: deja la orden «conectar» o «desconectar» para el programa de WhatsApp, que la lee cada
+ * segundo y medio. La pantalla no habla con el programa: los dos se encuentran en la base.
+ */
+export async function ordenarWhatsapp(orden: OrdenWhatsapp): Promise<Resultado> {
+  return seguro(async () => {
+    const { error } = await base().from("whatsapp_estado").update(haciaBase.ordenWhatsapp(orden)).eq("id", 1)
+    if (error) return { ok: false, mensaje: mensajeDe(error) }
+    return { ok: true }
   })
 }

@@ -108,7 +108,7 @@ export function textoConfirmacion(pedidoId: string, decision: Decision): string 
 /** Cada cuánto deja su latido el programa de WhatsApp. */
 export const LATIDO_MS = 30_000
 
-/** El programa está prendido si está conectado y su último latido es reciente (dos latidos y medio). */
-export function programaPrendido(e: { conectado: boolean; latido: string | null }, ahora: number = Date.now()): boolean {
-  return e.conectado && e.latido !== null && ahora - Date.parse(e.latido) < LATIDO_MS * 2.5
+/** El programa está prendido (corriendo en el computador) si su último latido es reciente (dos latidos y medio). */
+export function programaPrendido(e: { latido: string | null }, ahora: number = Date.now()): boolean {
+  return e.latido !== null && ahora - Date.parse(e.latido) < LATIDO_MS * 2.5
 }

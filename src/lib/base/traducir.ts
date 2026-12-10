@@ -5,7 +5,7 @@
 import "server-only"
 
 import type { Aprobacion, Cliente, Decision, Pedido, Sede, Usuario, Via } from "../tablas"
-import type { Aviso, EstadoAviso, EstadoWhatsapp } from "../tablas/avisos"
+import type { Aviso, EstadoAviso, EstadoWhatsapp, OrdenWhatsapp } from "../tablas/avisos"
 
 /* ---------- Cómo vienen las filas de la base ---------- */
 
@@ -31,7 +31,14 @@ export type FilaAviso = {
   enviado: string | null
 }
 
-export type FilaWhatsappEstado = { id: number; conectado: boolean; numero: string | null; latido: string | null }
+export type FilaWhatsappEstado = {
+  id: number
+  conectado: boolean
+  numero: string | null
+  latido: string | null
+  qr?: string | null
+  orden?: OrdenWhatsapp | null
+}
 
 export type FilaCliente = {
   id: string
@@ -119,6 +126,8 @@ export const desdeBase = {
     conectado: f?.conectado ?? false,
     numero: f?.numero ?? null,
     latido: f?.latido ?? null,
+    qr: f?.qr ?? null,
+    orden: f?.orden ?? null,
   }),
 }
 
@@ -165,5 +174,8 @@ export const haciaBase = {
     detalle: null,
   }),
   avisoFallo: (detalle: string) => ({ estado: "fallo" as const, detalle }),
-  whatsappEstado: (e: EstadoWhatsapp) => ({ id: 1, conectado: e.conectado, numero: e.numero, latido: e.latido }),
+  /** Lo escribe el programa. No toca la orden: esa la pone la pantalla. */
+  whatsappEstado: (e: Omit<EstadoWhatsapp, "orden">) => ({ id: 1, conectado: e.conectado, numero: e.numero, latido: e.latido, qr: e.qr }),
+  /** Lo escribe la pantalla (Conectar / Desconectar), o el programa al cumplirla (null). */
+  ordenWhatsapp: (o: OrdenWhatsapp | null) => ({ orden: o }),
 }

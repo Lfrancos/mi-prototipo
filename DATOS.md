@@ -151,7 +151,7 @@ El archivo [004_whatsapp.sql](supabase/migrations/004_whatsapp.sql) suma lo nece
 | **usuarios.celular** | A qué número se le escribe a esa persona (solo dígitos, con indicativo). Hoy solo se usa el de Andrés | `guardarCelularAndres`, desde la pantalla «WhatsApp» |
 | **avisos** (W-001…) | Cada mensaje que la app pide mandar: pedido, a quién, texto, estado (pendiente, enviado, fallo), a qué número salió y su id en WhatsApp | La app lo crea (`crearPedido`, `avisarAndres`); el programa de WhatsApp lo marca |
 | **aprobaciones.via** | Por dónde llegó la decisión: `app` o `whatsapp`. Las anteriores quedaron en `app` | `decidir` (app) o el programa de WhatsApp (D-003) |
-| **whatsapp_estado** | Una sola fila: si el programa está conectado, desde qué número y su último latido | El programa de WhatsApp |
+| **whatsapp_estado** | Una sola fila: si el programa está conectado, desde qué número, su último latido, el QR mientras espera que lo escaneen (005) y la orden de la pantalla, «conectar» o «desconectar» (005) | El programa de WhatsApp; la orden, `ordenarWhatsapp` |
 
 Las tablas avisos y whatsapp_estado no entran al tablero: el tablero no depende de que un mensaje salga.
 

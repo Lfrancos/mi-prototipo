@@ -147,5 +147,8 @@ export function useAcciones() {
 
     /** usuarios: cambia el celular de Andrés. */
     guardarCelularAndres: (texto: string) => ejecutar(null, () => servidor.guardarCelularAndres(texto)),
+
+    /** whatsapp_estado: pide al programa de WhatsApp que se conecte o se desconecte. */
+    ordenarWhatsapp: (orden: "conectar" | "desconectar") => ejecutar(null, () => servidor.ordenarWhatsapp(orden)),
   }
 }

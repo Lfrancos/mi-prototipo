@@ -30,4 +30,10 @@ export type EstadoWhatsapp = {
   /** Desde qué número salen los mensajes. */
   numero: string | null
   latido: string | null
+  /** El código QR para vincular el celular, mientras espera que lo escaneen. null = no hay. */
+  qr: string | null
+  /** Lo que pidió la pantalla y el programa todavía no cumple. null = nada. */
+  orden: OrdenWhatsapp | null
 }
+
+export type OrdenWhatsapp = "conectar" | "desconectar"

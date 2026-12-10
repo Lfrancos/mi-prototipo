@@ -1,11 +1,13 @@
-// WhatsApp: a qué celular se le escribe a Andrés Molina, si el programa de WhatsApp está prendido,
-// y los últimos mensajes. Plan docs/plans/whatsapp-andres.md.
+// WhatsApp: conectar el celular que manda (botón, QR y desconectar), a qué celular se le escribe a
+// Andrés Molina, y los últimos mensajes. Plan docs/plans/whatsapp-andres.md.
 
 import type { Metadata } from "next"
 import { connection } from "next/server"
+import QRCode from "qrcode"
 import { Suspense } from "react"
 
 import { CelularAndres } from "@/components/whatsapp/celular-andres"
+import { ConexionWhatsapp } from "@/components/whatsapp/conexion-whatsapp"
 import { leerWhatsapp } from "@/lib/datos"
 import { celularParaVer, programaPrendido } from "@/lib/whatsapp"
 
@@ -22,13 +24,7 @@ export default function PaginaWhatsapp() {
         </p>
       </header>
 
-      <section className="space-y-2">
-        <h2 className="text-sm font-semibold">Celular de Andrés Molina</h2>
-        <p className="text-xs text-muted-foreground">En clase, pon aquí el celular de quien hace de Andrés.</p>
-        <CelularAndres />
-      </section>
-
-      <Suspense fallback={<p className="text-sm text-muted-foreground">Leyendo los mensajes…</p>}>
+      <Suspense fallback={<p className="text-sm text-muted-foreground">Leyendo el estado de WhatsApp…</p>}>
         <EstadoYMensajes />
       </Suspense>
     </div>
@@ -38,27 +34,27 @@ export default function PaginaWhatsapp() {
 async function EstadoYMensajes() {
   await connection() // siempre recién leído: no va en caché
   const { avisos, estado } = await leerWhatsapp()
-  const prendido = programaPrendido(estado)
+  const qrImagen = estado.qr ? await QRCode.toDataURL(estado.qr, { width: 264, margin: 2 }) : null
 
   return (
     <>
       <section className="space-y-2">
-        <h2 className="text-sm font-semibold">El programa que manda los mensajes</h2>
-        <p
-          className={
-            prendido
-              ? "inline-block rounded-[4px] bg-aprobado-fondo px-2 py-1 text-sm text-aprobado"
-              : "inline-block rounded-[4px] bg-aviso-fondo px-2 py-1 text-sm text-aviso"
-          }
-        >
-          {prendido ? `✓ Prendido · sale desde ${celularParaVer(estado.numero)}` : "! Apagado · los mensajes esperan hasta que se prenda"}
-        </p>
-        {!prendido && (
-          <p className="text-xs text-muted-foreground">
-            Se prende en el computador con <code className="font-mono">npm run whatsapp</code>. La primera vez pide
-            escanear un código QR con el WhatsApp del celular que manda.
-          </p>
-        )}
+        <h2 className="text-sm font-semibold">1. El celular que manda los mensajes</h2>
+        <ConexionWhatsapp
+          estado={{
+            prendido: programaPrendido(estado),
+            conectado: estado.conectado,
+            numero: estado.numero,
+            qrImagen,
+            orden: estado.orden,
+          }}
+        />
+      </section>
+
+      <section className="space-y-2">
+        <h2 className="text-sm font-semibold">2. Celular de Andrés Molina (a quién le llegan)</h2>
+        <p className="text-xs text-muted-foreground">En clase, pon aquí el celular de quien hace de Andrés.</p>
+        <CelularAndres />
       </section>
 
       <section className="space-y-2">
