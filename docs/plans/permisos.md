@@ -1,6 +1,6 @@
 # Cuentas y permisos por persona
 
-> **Plan status:** 🚧 construido en `feat/permisos` (sale de `feat/whatsapp-andres`), 2026-12-10. Sin merge a `main` por decisión de Lorenzo. Falta: Lorenzo crea las cuentas en Supabase y dice qué correo es de Andrés.
+> **Plan status:** 🚧 construido en `feat/permisos` (sale de `feat/whatsapp-andres`), 2026-12-10. Sin merge a `main` por decisión de Lorenzo. Correos asignados; falta: Lorenzo crea las 4 cuentas en Supabase Auth y prueba.
 
 ## Qué y por qué
 
@@ -33,4 +33,5 @@ desde un panel con interruptores.
 
 ## Registro
 
+- 2026-12-10 · Correos asignados por Lorenzo: andres@, sandra@ y nelson@ferremax.test, y prueba@cliente.test (cliente C-004). Permisos de cada uno, los de su tipo. Las claves las pone Lorenzo en Supabase.
 - 2026-12-10 · Construido. Revisado en local con sesiones de prueba armadas en el servidor: Nelson y el cliente no reciben datos de crédito, se les redirige a su página, y «Permisos» solo abre para Andrés. `npm test` (47), lint y tipos pasan. Falta la prueba con cuentas reales.

@@ -41,7 +41,7 @@ owner.
 |---|------|-------|-----------|
 | 1 | [WhatsApp: Andrés aprueba respondiendo](whatsapp-andres.md) | 🚧 probado por Lorenzo, en `feat/whatsapp-andres` sin merge (decisión de Lorenzo) | Merge a `main` cuando Lorenzo lo pida |
 | 2 | [Orden de la cola de bodega](orden-bodega.md) | 🚧 construido en `feat/whatsapp-andres` sin merge (decisión de Lorenzo) | Merge a `main` cuando Lorenzo lo pida |
-| 3 | [Cuentas y permisos por persona](permisos.md) | 🚧 construido en `feat/permisos` sin merge (decisión de Lorenzo) | Lorenzo crea las cuentas en Supabase y dice el correo de Andrés |
+| 3 | [Cuentas y permisos por persona](permisos.md) | 🚧 construido en `feat/permisos` sin merge (decisión de Lorenzo) | Lorenzo crea las 4 cuentas en Supabase y prueba |
 
 ## To try
 
