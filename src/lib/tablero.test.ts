@@ -24,7 +24,18 @@ test("con los 13 registros, a Sandra o Marcela les siguen tocando E-011, E-002, 
 test("con los 13 registros, la columna «Aprobar» pone primero todo lo de Andrés y «Falta un dato» trae E-009 y E-008", () => {
   const { tablero } = armarTablero(registrosDelBrief())
   assert.deepEqual(ids(tablero.aprobar), ["E-013", "E-004", "E-006", "E-003", "E-005", "E-007", "E-011", "E-002", "E-010", "E-001", "E-012"])
+  // El brief nombra E-008 y E-009 en «Falta un dato», sin decir en qué orden. Este orden es el que da
+  // el código hoy (primero el que más lleva esperando: E-009 con 40 h, E-008 con 15 h); se deja escrito
+  // para que un cambio en el orden de la bandeja no pase sin verse.
   assert.deepEqual(ids(tablero["falta-dato"]), ["E-009", "E-008"])
+})
+
+test("«falta un dato» y lo ya decidido conservan su acción aunque pasen 24 horas: ahí no se pide escribirle a nadie", () => {
+  // Qué pasa a las 24 horas con un pedido al que le falta un dato no tiene regla escrita (PENDIENTES).
+  assert.equal(tarjetaDe(pedidoDePrueba({ cupo: null, horasEsperando: 30 })).accion?.texto, "Pedir el cupo al vendedor")
+  assert.equal(tarjetaDe(pedidoDePrueba({ tieneNit: false, valor: 32, horasEsperando: 80 })).accion?.texto, "Pedir el NIT al vendedor")
+  assert.equal(tarjetaDe(pedidoDePrueba({ valor: 32, horasEsperando: 80, decision: "rechazado" })).accion, null)
+  assert.match(tarjetaDe(pedidoDePrueba({ valor: 32, horasEsperando: 80, decision: "aprobado" })).accion?.texto ?? "", /^En la cola de /)
 })
 
 test("con los 13 registros, solo E-013 sale resaltada", () => {

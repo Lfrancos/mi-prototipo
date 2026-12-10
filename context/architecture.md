@@ -50,7 +50,7 @@ Cuatro tablas en el esquema `public`; un esquema `privado` guarda los contadores
 - No hay herramienta de migraciones configurada (no existe `supabase/config.toml`): los archivos SQL se aplican a mano.
 - El estado de un pedido, a quién le toca y si pasó 24 horas, 48 horas o 3 días no se guardan; se calculan.
 - La marca de 3 días (`tresDias`, 72 horas o más sin decisión) sale de `clasificar()` y llega a la tarjeta por `tarjetaDe()`. Reemplaza en pantalla a la etiqueta de 24 o 48 horas; en «falta un dato» se suma. Lo que hay que hacer no sale del nombre del estado: sale de `hayQueEscribir()` y `hayQueLlamar()` (`src/lib/reglas.ts`; D-002 en [DECISIONS.md](../docs/decisions/DECISIONS.md)).
-- Hasta que se aplique la migración de E-013 (fase 3 de [Días esperando](../docs/plans/dias-esperando.md)), la base trae 12 pedidos de ejemplo y el brief 13: ninguna tarjeta real pasa de 52 h, así que el resaltado solo se ve en las pruebas.
+- Hasta que se aplique la migración de E-013 (fase 3 de [Días esperando](../docs/plans/dias-esperando.md)), la base trae 12 pedidos de ejemplo y el brief 13: ningún pedido de ejemplo pasa de 52 h, así que el borde rojo y la espera en rojo de la tarjeta solo los cubren las pruebas. La etiqueta «!!! +3 días» sí se puede ver sin escribir nada, en la vista previa «Así quedaría» de «Agregar pedido» (esa vista previa lleva la etiqueta, no el borde). Un pedido creado desde el prototipo con 72 horas o más sale resaltado en el tablero.
 
 ## Cómo fluye una lectura
 

@@ -4,7 +4,7 @@
 import assert from "node:assert/strict"
 import { test } from "node:test"
 
-import { clasificar, hayQueEscribir, hayQueLlamar } from "./reglas"
+import { clasificar, hayQueEscribir, hayQueLlamar, TRES_DIAS } from "./reglas"
 import { pedidoDePrueba } from "./registros-del-brief"
 
 test("con 71 horas no lleva la marca de 3 días; con 72 exactas y con 80, sí", () => {
@@ -40,6 +40,41 @@ test("la marca aplica en los tres bloques: Andrés, Sandra o Marcela, y falta un
 test("en «falta un dato» el estado sigue siendo «falta un dato»: la marca se suma, no lo reemplaza", () => {
   assert.equal(clasificar(pedidoDePrueba({ cupo: null, horasEsperando: 80 })).estado, "falta-dato")
   assert.equal(clasificar(pedidoDePrueba({ tieneNit: false, horasEsperando: 71 })).tresDias, false)
+})
+
+test("el corte de 72 horas es el mismo en «falta un dato»: con 71 no, con 72 exactas sí, y con decisión nunca", () => {
+  // Sin cupo.
+  assert.equal(clasificar(pedidoDePrueba({ cupo: null, horasEsperando: 71 })).tresDias, false)
+  const sinCupo = clasificar(pedidoDePrueba({ cupo: null, horasEsperando: 72 }))
+  assert.equal(sinCupo.bloque, "falta-dato")
+  assert.equal(sinCupo.estado, "falta-dato")
+  assert.equal(sinCupo.tresDias, true)
+  // Sin NIT.
+  const sinNit = clasificar(pedidoDePrueba({ tieneNit: false, horasEsperando: 72 }))
+  assert.equal(sinNit.estado, "falta-dato")
+  assert.equal(sinNit.tresDias, true)
+  // Con decisión, tampoco aquí.
+  assert.equal(clasificar(pedidoDePrueba({ cupo: null, horasEsperando: 72, decision: "rechazado" })).tresDias, false)
+})
+
+test("con 72 horas exactas y una decisión, ningún bloque lleva la marca", () => {
+  const deAndres = clasificar(pedidoDePrueba({ valor: 32, horasEsperando: 72, decision: "aprobado" }))
+  assert.equal(deAndres.tresDias, false)
+  assert.notEqual(deAndres.estado, "paso-72")
+  const deSandra = clasificar(pedidoDePrueba({ valor: 10, horasEsperando: 72, decision: "rechazado" }))
+  assert.equal(deSandra.tresDias, false)
+  assert.notEqual(deSandra.estado, "paso-72")
+})
+
+test("el origen de la regla de 3 días dice quién la decidió, cuándo, y que no sale de la política", () => {
+  // TRES_DIAS trae el nombre y la fecha dos veces (sueltos y dentro de «origen», el texto que muestra /reglas).
+  // Esta prueba cuida que no se separen.
+  assert.equal(TRES_DIAS.horas, 72)
+  assert.equal(TRES_DIAS.decididaPor, "Lorenzo Franco Serna")
+  assert.equal(TRES_DIAS.fecha, "2026-12-09")
+  assert.ok(TRES_DIAS.origen.includes(TRES_DIAS.decididaPor))
+  assert.ok(TRES_DIAS.origen.includes(TRES_DIAS.fecha))
+  assert.ok(TRES_DIAS.origen.includes("No sale de la política de crédito original"))
 })
 
 test("un pedido aprobado o rechazado nunca lleva la marca, lleve las horas que lleve", () => {

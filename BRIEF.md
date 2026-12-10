@@ -198,7 +198,7 @@ Resultado esperado con estos datos:
   escrito; el prototipo solo cambia el estado.
 
 9. SUPUESTOS TÉCNICOS
-- SUPUESTO: aplicación web que corre en local, con los 12 registros en un
+- SUPUESTO: aplicación web que corre en local, con los 13 registros en un
   archivo dentro del proyecto. Sin base de datos. Usa Next.js si no hay razón
   para otra cosa.
 - Los cambios viven en memoria: al recargar, vuelve al estado inicial.

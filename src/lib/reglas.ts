@@ -53,12 +53,20 @@ export type Clasificado = {
   tresDias: boolean
 }
 
-/** A las 24 horas sin respuesta, quien revisa la bandeja le escribe al que debe aprobar. */
+/**
+ * A las 24 horas sin respuesta, quien revisa la bandeja le escribe al que debe aprobar.
+ * Solo mira las horas. Vale únicamente para un pedido sin decisión y al que no le falta un dato:
+ * quien la llama lo revisa antes (así lo hacen tarjetaDe() y el detalle del pedido). Qué pasa a las
+ * 24 horas con un pedido al que le falta un dato no tiene regla escrita (ver PENDIENTES).
+ */
 export function hayQueEscribir(pedido: PedidoCompleto) {
   return pedido.horasEsperando >= 24
 }
 
-/** A las 48 horas, si el pedido vale más de COP 20 millones, se llama a Andrés Molina y se le avisa al vendedor. */
+/**
+ * A las 48 horas, si el pedido vale más de COP 20 millones, se llama a Andrés Molina y se le avisa al vendedor.
+ * Igual que hayQueEscribir(): solo para un pedido sin decisión y al que no le falta un dato.
+ */
 export function hayQueLlamar(pedido: PedidoCompleto) {
   return pedido.horasEsperando >= 48 && pedido.valor > TOPE_MILLONES
 }

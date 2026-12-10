@@ -39,7 +39,7 @@ owner.
 
 | # | Plan | State | Next step |
 |---|------|-------|-----------|
-| 1 | [Días esperando](dias-esperando.md) | 🚧 Fase 1 de 3 publicada 2026-12-09 (PR #5); fase 2 construida y revisada por verify 2026-12-09 (AC-3 sin ver en la tarjeta, aceptado en la Decisión 8) | Review Phase 2 |
+| 1 | [Días esperando](dias-esperando.md) | 🚧 Fase 1 de 3 publicada 2026-12-09 (PR #5); fase 2 construida, verificada y revisada 2026-12-09 (AC-3 sin ver en la tarjeta, aceptado en la Decisión 8) | Ship Phase 2 |
 
 ## To try
 
