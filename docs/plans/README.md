@@ -39,7 +39,7 @@ owner.
 
 | # | Plan | State | Next step |
 |---|------|-------|-----------|
-| 1 | [Días esperando](dias-esperando.md) | 🚧 Fase 3 de 3 construida 2026-12-09 (las fases 1 y 2 salieron en los PR #5 y #6). AC-3 sin ver en una tarjeta hasta que Lorenzo aplique la migración 003, aceptado en la Decisión 8 | Verify Phase 3 |
+| 1 | [Días esperando](dias-esperando.md) | 🚧 Fase 3 de 3 revisada por verify 2026-12-09, PASS (las fases 1 y 2 salieron en los PR #5 y #6). AC-3 sin ver en una tarjeta hasta que Lorenzo aplique la migración 003, aceptado en la Decisión 8 | Review Phase 3 |
 
 ## To try
 
