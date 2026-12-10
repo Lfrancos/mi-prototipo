@@ -39,7 +39,7 @@ owner.
 
 | # | Plan | State | Next step |
 |---|------|-------|-----------|
-| 1 | [Días esperando](dias-esperando.md) | 🚧 Fase 2 de 3 publicada 2026-12-09 (PR #6; la fase 1 salió en el PR #5). AC-3 sin ver en una tarjeta hasta que exista E-013, aceptado en la Decisión 8 | Build Phase 3 |
+| 1 | [Días esperando](dias-esperando.md) | 🚧 Fase 3 de 3 construida 2026-12-09 (las fases 1 y 2 salieron en los PR #5 y #6). AC-3 sin ver en una tarjeta hasta que Lorenzo aplique la migración 003, aceptado en la Decisión 8 | Verify Phase 3 |
 
 ## To try
 
@@ -59,6 +59,11 @@ Phase Log gets a dated "checked by" line.
   3. Volver al tablero: todavía no hay ninguna tarjeta resaltada en rojo, y está bien. Ninguna solicitud de ejemplo llega a 72 horas hasta que exista E-013, que entra con la fase 3 y el archivo de la base que aplica Lorenzo.
   4. La tarjeta E-004 sigue igual que antes: «!! +48 h», «2 días · 52 h» y «Llamar a Andrés y avisar al vendedor».
   5. Mejor no crear un pedido de prueba desde «Agregar pedido» por ahora: el siguiente número que da la base es E-013, y ese es el que la fase 3 reserva para el ejemplo.
+- **[Días esperando](dias-esperando.md), fase 3: la solicitud de ejemplo E-013** (todavía sin publicar, 2026-12-09; esta entrada vale desde que Claude avise que se publicó). Es lo único de este plan que hace Lorenzo con sus manos.
+  1. Aplicar el archivo de la base en Supabase con la guía paso a paso: [supabase/guia-aplicar-003.md](../../supabase/guia-aplicar-003.md). Son unos 5 minutos: copiar, pegar y un clic.
+  2. Abrir https://mi-prototipo.vercel.app: E-013 debe estar de primera en el grupo de Andrés Molina, con borde rojo, «!!! +3 días» y «3 días · 80 h». Si no aparece de una vez, la guía dice cuánto esperar.
+  3. E-004 sigue diciendo «2 días · 52 h» y no está resaltada.
+  4. Si algo se ve distinto: parar y avisarle a Claude. No hay nada que deshacer.
 
 ## Next
 

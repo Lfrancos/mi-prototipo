@@ -14,7 +14,7 @@ Para que Claude pueda hacer un trabajo completo solo (`/drive`: construir, proba
 
 Hallado por `/flow:setup` el 2026-12-09:
 
-- **Base de prueba: falta.** Solo existe la base de `.env.local` (`SUPABASE_URL`, `SUPABASE_SECRET_KEY`, leídas en `src/lib/base/conexion.ts`). No hay segundo archivo de entorno ni `supabase/config.toml`. El esquema y los datos de ejemplo están completos en `supabase/migrations/001_primeras_tablas.sql` y `002_permisos_servidor.sql`, así que crear una copia es aplicar esos dos archivos.
+- **Base de prueba: falta.** Solo existe la base de `.env.local` (`SUPABASE_URL`, `SUPABASE_SECRET_KEY`, leídas en `src/lib/base/conexion.ts`). No hay segundo archivo de entorno ni `supabase/config.toml`. El esquema y los datos de ejemplo están completos en `supabase/migrations/001_primeras_tablas.sql`, `002_permisos_servidor.sql` y `003_ejemplo_e_013.sql`, así que crear una copia es aplicar esos tres archivos, en orden.
 - **Entrar sin credenciales reales: listo.** No hay inicio de sesión; el usuario es siempre Sandra (`USUARIO_ACTUAL` en `src/lib/tablas/usuarios.ts`).
 - **Lugar seguro para abrir la app: falta.** `npm run dev` (`.claude/launch.json`) usa la única base. Vercel no tiene despliegues de vista previa todavía; si los hubiera, usarían las variables que tenga el proyecto en Vercel.
 - **Revisiones automáticas: faltan.** No existe `.github/`. No hay framework de pruebas en `package.json`. `npm run lint` y `npx tsc --noEmit` pasan a mano. `npm run build` lee la base al compilar (`"use cache"` en `src/lib/datos.ts`).

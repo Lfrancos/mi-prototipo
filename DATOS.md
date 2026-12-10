@@ -1,10 +1,12 @@
 # Los datos de la bandeja de crédito
 
-Última revisión: 8 dic 2026 · Lorenzo Franco, con Claude
+Última revisión: 9 dic 2026 · Lorenzo Franco, con Claude
 
 ## Para qué es
 
-Responde una pregunta: **¿cómo deben guardarse los datos de este prototipo cuando pasen a una base de datos de verdad?** Lo usa quien vaya a montar esa base de datos, y quien quiera revisar que el diseño no pierde ni duplica información. Sale de leer [BRIEF.md](BRIEF.md), las tablas de [src/lib/tablas/](src/lib/tablas/) y las acciones de [src/lib/memoria.ts](src/lib/memoria.ts). No cambia el código.
+Responde una pregunta: **¿cómo deben guardarse los datos de este prototipo cuando pasen a una base de datos de verdad?** Lo usa quien vaya a montar esa base de datos, y quien quiera revisar que el diseño no pierde ni duplica información. Sale de leer [BRIEF.md](BRIEF.md), las tablas de [src/lib/tablas/](src/lib/tablas/) y las acciones de [src/lib/acciones.ts](src/lib/acciones.ts). No cambia el código.
+
+Esa base ya existe (Supabase). Las tablas y los candados de este documento están en [supabase/migrations/001_primeras_tablas.sql](supabase/migrations/001_primeras_tablas.sql); lo que sigue pendiente está en «Lo que falta».
 
 Tres palabras que se usan en todo el documento:
 
@@ -22,6 +24,10 @@ clientes ──< pedidos ──o aprobaciones >── usuarios
 ```
 
 Se conectan por el **id**: el pedido no copia el nombre del cliente, guarda el id del cliente (`C-005`) y, cuando hace falta, se busca el resto en la tabla de clientes. Esa búsqueda la hace hoy `completar()` en [src/lib/tablas/index.ts](src/lib/tablas/index.ts).
+
+### Los datos de ejemplo
+
+Son 13 clientes (C-001 a C-013) y 13 pedidos (E-001 a E-013), uno por cliente: los 13 registros de [BRIEF.md](BRIEF.md), sección 6. Los primeros 12 los carga el archivo 001. El número 13 (cliente C-013 «Minera Ejemplo M»; pedido E-013: Cali, 32 millones, 80 horas esperando) lo agrega [supabase/migrations/003_ejemplo_e_013.sql](supabase/migrations/003_ejemplo_e_013.sql): es el único que cumple 3 días, y existe para que esa marca tenga siempre un ejemplo. El 003 se aplica a mano ([guía](supabase/guia-aplicar-003.md)); una base donde no se ha aplicado trae 12 y 12. La tabla aprobaciones empieza vacía.
 
 ### usuarios
 
@@ -87,7 +93,7 @@ Lo que **no** se guarda aquí, a propósito: el estado del pedido, a quién le t
 
 ## Los candados de cada campo
 
-Un **candado** es una regla que pone la base de datos misma: si alguien intenta guardar algo que la rompe, la base de datos lo rechaza, sin importar qué pantalla lo mande. Hoy no hay candados: las reglas solo las cuida el formulario.
+Un **candado** es una regla que pone la base de datos misma: si alguien intenta guardar algo que la rompe, la base de datos lo rechaza, sin importar qué pantalla lo mande. Los de la tabla de abajo ya están puestos en la base (archivo 001), salvo los que dicen «Propuesta» o «Ver «Lo que falta»».
 
 Los cuatro tipos:
 
@@ -123,11 +129,11 @@ Los cuatro tipos:
 | aprobaciones | decision | Obligatorio, lista cerrada (aprobado, rechazado) |
 | aprobaciones | fecha | Obligatorio; la pone el sistema, no la persona |
 
-El candado más importante es **pedidoId único en aprobaciones**. Hoy nada impide que un doble clic en «Aprobar» guarde dos decisiones para el mismo pedido, o que se apruebe y luego se rechace. La base de datos debe rechazar la segunda.
+El candado más importante es **pedidoId único en aprobaciones**. Sin él, un doble clic en «Aprobar» guardaría dos decisiones para el mismo pedido, o se podría aprobar y luego rechazar. La base de datos rechaza la segunda.
 
 ## Las cuatro acciones que escriben datos
 
-Son lo único que una persona cambia en el prototipo. Todo lo demás se lee o se calcula. Están en [src/lib/memoria.ts](src/lib/memoria.ts).
+Son lo único que una persona cambia en el prototipo. Todo lo demás se lee o se calcula. Están en [src/lib/acciones.ts](src/lib/acciones.ts).
 
 | Acción | Qué hace la persona | En qué tabla escribe |
 |---|---|---|
@@ -136,7 +142,7 @@ Son lo único que una persona cambia en el prototipo. Todo lo demás se lee o se
 | marcarEnviado | Sandra marca que ya envió el mensaje a quien debe aprobar | **pedidos**: pone «sí» en mensajeEnviado de ese pedido |
 | crearPedido | Alguien usa «Agregar pedido» | **pedidos**: agrega una fila. Si el cliente es nuevo, también agrega una fila en **clientes** |
 
-Ninguna acción borra nada.
+Ninguna acción borra nada, con una excepción: si `crearPedido` creó un cliente nuevo y el pedido no se pudo guardar, borra ese cliente recién creado para no dejarlo suelto (ver «Lo que falta»).
 
 ## La revisión: tres preguntas
 
@@ -163,13 +169,13 @@ Lo que está bien: un cliente sin cupo, sin plazo o sin NIT se puede guardar dej
 
 ### 3. Si borro una cosa, ¿pierdo otra que no quería borrar?
 
-**Hoy no, porque nada se borra. Cuando se pueda borrar, sí, si no se ponen candados.**
+**No: nada se borra desde la pantalla, y la base ya tiene los tres candados de abajo.**
 
-- **Borrar un cliente** deja sus pedidos apuntando a nadie. Hoy eso rompe la pantalla (`completar()` lanza un error). Candado: no se puede borrar un cliente que tenga pedidos.
-- **Borrar un pedido** deja su decisión suelta, o se la lleva y se pierde quién aprobó qué. Candado: no se puede borrar un pedido que tenga decisión.
-- **Borrar un usuario** hace que sus decisiones ya no digan quién las tomó. Candado: un usuario que ya decidió no se borra; se desactiva.
+- **Borrar un cliente** dejaría sus pedidos apuntando a nadie, y eso rompe la pantalla (`completar()` lanza un error). Candado: no se puede borrar un cliente que tenga pedidos.
+- **Borrar un pedido** dejaría su decisión suelta, o se la lleva y se pierde quién aprobó qué. Candado: no se puede borrar un pedido que tenga decisión.
+- **Borrar un usuario** haría que sus decisiones ya no digan quién las tomó. Candado: un usuario que ya decidió no se borra (la base lo impide); desactivarlo todavía no existe.
 
-La regla general para cuando haya base de datos: **en este sistema no se borra, se marca.** Una decisión de crédito es un registro de quién aprobó qué y cuándo; perderla es perder la trazabilidad.
+La regla general: **en este sistema no se borra, se marca.** Una decisión de crédito es un registro de quién aprobó qué y cuándo; perderla es perder la trazabilidad.
 
 ## Lo que falta
 
@@ -202,3 +208,4 @@ Estas no son del diseño de datos; las pone el negocio. Hasta que alguien las de
 - Las reglas de quién aprueba y en qué orden → [BRIEF.md](BRIEF.md), sección 4, y [src/lib/reglas.ts](src/lib/reglas.ts).
 - Cómo se ve cada tabla en pantalla → la página de datos del prototipo ([src/components/datos/ver-tablas.tsx](src/components/datos/ver-tablas.tsx)).
 - Cómo montar la base de datos paso a paso → [GUIA-SESION.md](GUIA-SESION.md).
+- Cómo aplicar el archivo 003 (el ejemplo E-013) en Supabase → [supabase/guia-aplicar-003.md](supabase/guia-aplicar-003.md).
