@@ -39,3 +39,7 @@ yarn-error.log*
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+
+# WhatsApp: la sesión son las llaves del número; nunca va a git
+/.whatsapp-sesion/
+/.whatsapp-qr.png

@@ -1,6 +1,8 @@
 "use server"
 
-// Las 4 acciones que escriben en la base de datos (Server Actions: corren en el servidor).
+// Las acciones que escriben en la base de datos (Server Actions: corren en el servidor).
+// Las 4 del tablero, más las 2 de WhatsApp (avisarAndres, guardarCelularAndres).
+// La decisión que llega por WhatsApp la escribe el programa de whatsapp/, no la app (D-003).
 // Cada una devuelve { ok: true } o { ok: false, mensaje } con un texto claro para la persona,
 // y limpia la caché «tablas» para que todas las pantallas vean el dato nuevo.
 
@@ -11,8 +13,9 @@ import { haciaBase, type FilaCliente, type FilaPedido } from "./base/traducir"
 import { ETIQUETA_TABLAS, leerTablasSinCache } from "./datos"
 import type { FilasNuevas } from "./memoria"
 import { puedeMover } from "./movimientos"
-import { completar, USUARIO_ACTUAL, type Decision } from "./tablas"
+import { completar, USUARIO_ACTUAL, USUARIO_ANDRES, type Decision } from "./tablas"
 import { tarjetaDe } from "./tablero"
+import { normalizarCelular, sePuedePedirAAndres, textoAviso } from "./whatsapp"
 
 export type Resultado<T = object> = ({ ok: true } & T) | { ok: false; mensaje: string }
 
@@ -128,7 +131,71 @@ export async function crearPedido(filas: FilasNuevas): Promise<Resultado<{ pedid
       return { ok: false, mensaje: mensajeDe(error) }
     }
 
+    const pedidoId = (data as Pick<FilaPedido, "id">).id
+    // Si el pedido nuevo le toca a Andrés, se le pide la decisión por WhatsApp (plan whatsapp-andres).
+    // Si el aviso no se puede dejar, el pedido igual queda creado: el aviso se pide a mano desde el detalle.
+    const aviso = await dejarAviso(pedidoId, { soloSiLeToca: true })
+    if (!aviso.ok) console.error("[acciones] el pedido quedó, pero no el aviso de WhatsApp:", aviso.mensaje)
+
     updateTag(ETIQUETA_TABLAS)
-    return { ok: true, pedidoId: (data as Pick<FilaPedido, "id">).id }
+    return { ok: true, pedidoId }
+  })
+}
+
+/* ---------- WhatsApp (plan docs/plans/whatsapp-andres.md) ---------- */
+
+/**
+ * avisos: deja un mensaje «pendiente» para Andrés con la ficha del pedido. Lo manda el programa de
+ * WhatsApp (whatsapp/programa.ts) desde el celular conectado. Si ya hay uno pendiente, no deja otro.
+ */
+async function dejarAviso(pedidoId: string, { soloSiLeToca = false } = {}): Promise<Resultado> {
+  const tablas = await leerTablasSinCache()
+  const pedido = tablas.pedidos.find((p) => p.id === pedidoId)
+  if (!pedido) return { ok: false, mensaje: `No se encontró el pedido ${pedidoId} en la base.` }
+  const t = tarjetaDe(completar(pedido, tablas))
+  const puede = sePuedePedirAAndres(t)
+  if (!puede.ok) return soloSiLeToca ? { ok: true } : { ok: false, mensaje: puede.motivo }
+
+  const db = base()
+  const { data: pendientes, error: errorLeer } = await db
+    .from("avisos")
+    .select("id")
+    .eq("pedido_id", pedidoId)
+    .eq("estado", "pendiente")
+  if (errorLeer) return { ok: false, mensaje: mensajeDe(errorLeer) }
+  if (pendientes?.length) return { ok: false, mensaje: "Ya hay un mensaje en camino para este pedido." }
+
+  const { error } = await db
+    .from("avisos")
+    .insert(haciaBase.avisoNuevo({ pedidoId, usuarioId: USUARIO_ANDRES, texto: textoAviso(t) }))
+  if (error) return { ok: false, mensaje: mensajeDe(error) }
+  return { ok: true }
+}
+
+/** Botón «Mandar a Andrés por WhatsApp» del detalle del pedido. */
+export async function avisarAndres(pedidoId: string): Promise<Resultado> {
+  return seguro(async () => {
+    const r = await dejarAviso(pedidoId)
+    if (r.ok) updateTag(ETIQUETA_TABLAS)
+    return r
+  })
+}
+
+/** usuarios: cambia el celular de Andrés (en clase, el de quien hace de Andrés). Vacío = sin celular. */
+export async function guardarCelularAndres(texto: string): Promise<Resultado<{ celular: string | null }>> {
+  return seguro<{ celular: string | null }>(async () => {
+    const celular = texto.trim() === "" ? null : normalizarCelular(texto)
+    if (texto.trim() !== "" && !celular) {
+      return { ok: false, mensaje: "Ese número no parece un celular. Escríbelo con indicativo, por ejemplo 57 300 123 4567." }
+    }
+    const { data, error } = await base()
+      .from("usuarios")
+      .update(haciaBase.celular(celular))
+      .eq("id", USUARIO_ANDRES)
+      .select("id")
+    if (error) return { ok: false, mensaje: mensajeDe(error) }
+    if (!data?.length) return { ok: false, mensaje: "No se encontró a Andrés Molina en la base." }
+    updateTag(ETIQUETA_TABLAS)
+    return { ok: true, celular }
   })
 }

@@ -13,4 +13,9 @@ export type Aprobacion = {
   decision: Decision
   /** Cuándo se decidió (fecha y hora). */
   fecha: string
+  /** Por dónde llegó la decisión. Vacío = desde la app. */
+  via?: Via
 }
+
+/** Por dónde llegó una decisión: la app o una respuesta por WhatsApp. */
+export type Via = "app" | "whatsapp"

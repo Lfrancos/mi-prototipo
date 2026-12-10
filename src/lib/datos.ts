@@ -6,31 +6,13 @@ import "server-only"
 
 import { cacheTag } from "next/cache"
 
-import { base } from "./base/conexion"
-import { desdeBase, type FilaAprobacion, type FilaCliente, type FilaPedido, type FilaUsuario } from "./base/traducir"
+import { leerTablasSinCache } from "./base/leer"
 import { completar, type PedidoCompleto, type Tablas } from "./tablas"
 
+export { leerTablasSinCache, leerWhatsapp } from "./base/leer"
+
+/** La etiqueta de la caché. La limpian las acciones y /api/refrescar (cuando Andrés decide por WhatsApp). */
 export const ETIQUETA_TABLAS = "tablas"
-
-/** Lee las 4 tablas directo de la base, sin caché. */
-export async function leerTablasSinCache(): Promise<Tablas> {
-  const db = base()
-  const [usuarios, clientes, pedidos, aprobaciones] = await Promise.all([
-    db.from("usuarios").select("*").order("id"),
-    db.from("clientes").select("*").order("id"),
-    db.from("pedidos").select("*").order("id"),
-    db.from("aprobaciones").select("*").order("id"),
-  ])
-  const error = usuarios.error ?? clientes.error ?? pedidos.error ?? aprobaciones.error
-  if (error) throw new Error(`No se pudo leer la base de datos: ${error.message}`)
-
-  return {
-    usuarios: (usuarios.data as FilaUsuario[]).map(desdeBase.usuario),
-    clientes: (clientes.data as FilaCliente[]).map(desdeBase.cliente),
-    pedidos: (pedidos.data as FilaPedido[]).map(desdeBase.pedido),
-    aprobaciones: (aprobaciones.data as FilaAprobacion[]).map(desdeBase.aprobacion),
-  }
-}
 
 /** Las 4 tablas, con caché. Es lo que reciben las pantallas por useTablas(). */
 export async function leerTablas(): Promise<Tablas> {

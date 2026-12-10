@@ -141,5 +141,11 @@ export function useAcciones() {
 
     /** pedidos (y clientes, si es nuevo): agrega las filas. Devuelve el id que puso la base. */
     crearPedido: (filas: FilasNuevas) => ejecutar(null, () => servidor.crearPedido(filas)),
+
+    /** avisos: le pide la decisión a Andrés por WhatsApp. */
+    avisarAndres: (pedidoId: string) => ejecutar(null, () => servidor.avisarAndres(pedidoId)),
+
+    /** usuarios: cambia el celular de Andrés. */
+    guardarCelularAndres: (texto: string) => ejecutar(null, () => servidor.guardarCelularAndres(texto)),
   }
 }

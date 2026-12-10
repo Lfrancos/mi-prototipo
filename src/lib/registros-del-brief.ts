@@ -55,6 +55,7 @@ export function registrosDelBrief(): PedidoCompleto[] {
     carteraVencida,
     decision: null,
     decididoPor: null,
+    decididoVia: null,
   }))
 }
 
@@ -75,6 +76,7 @@ export function pedidoDePrueba(cambios: Partial<PedidoCompleto> = {}): PedidoCom
     carteraVencida: false,
     decision: null,
     decididoPor: null,
+    decididoVia: null,
     ...cambios,
   }
 }

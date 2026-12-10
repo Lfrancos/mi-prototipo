@@ -7,17 +7,21 @@
     "build": "next build",
     "start": "next start",
     "lint": "eslint",
-    "test": "node --import ./pruebas/preparar.mjs --test \"src/**/*.test.ts\""
+    "test": "node --import ./pruebas/preparar.mjs --test \"src/**/*.test.ts\"",
+    "whatsapp": "node --conditions=react-server --env-file=.env.local --import ./pruebas/preparar.mjs whatsapp/programa.ts"
   },
   "dependencies": {
     "@base-ui/react": "^1.9.0",
     "@dnd-kit/dom": "^0.5.3",
     "@dnd-kit/react": "^0.5.3",
     "@supabase/supabase-js": "^2.120.0",
+    "baileys": "7.2.0",
     "class-variance-authority": "^0.7.1",
     "cn": "^0.5.2",
     "lucide-react": "^1.85.0",
     "next": "16.4.6",
+    "pino": "9.14.0",
+    "qrcode": "1.5.4",
     "react": "19.3.0",
     "react-dom": "19.3.0",
     "server-only": "^0.0.1",
@@ -27,6 +31,7 @@
   "devDependencies": {
     "@tailwindcss/turbopack": "4.3.3",
     "@types/node": "^20",
+    "@types/qrcode": "^1.5.6",
     "@types/react": "^19",
     "@types/react-dom": "^19",
     "eslint": "^9",

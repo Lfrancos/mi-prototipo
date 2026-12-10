@@ -5,14 +5,14 @@
 // Un cliente tiene muchos pedidos. Un pedido tiene como mucho una aprobación.
 // Cada aprobación la hizo un usuario.
 
-import type { Aprobacion, Decision } from "./aprobaciones"
+import type { Aprobacion, Decision, Via } from "./aprobaciones"
 import type { Cliente } from "./clientes"
 import type { Pedido, Sede } from "./pedidos"
 import type { Usuario } from "./usuarios"
 
-export type { Aprobacion, Cliente, Decision, Pedido, Sede, Usuario }
+export type { Aprobacion, Cliente, Decision, Pedido, Sede, Usuario, Via }
 export { SEDES } from "./pedidos"
-export { USUARIO_ACTUAL } from "./usuarios"
+export { USUARIO_ACTUAL, USUARIO_ANDRES } from "./usuarios"
 
 export type Tablas = {
   usuarios: Usuario[]
@@ -40,6 +40,8 @@ export type PedidoCompleto = {
   carteraVencida: boolean
   decision: Decision | null
   decididoPor: Usuario | null
+  /** Por dónde llegó la decisión. null = sin decisión. */
+  decididoVia: Via | null
 }
 
 /**
@@ -73,6 +75,7 @@ export function completar(pedido: Pedido, t: Tablas): PedidoCompleto {
     carteraVencida: cliente.carteraVencida,
     decision: aprobacion?.decision ?? null,
     decididoPor: aprobacion ? (t.usuarios.find((u) => u.id === aprobacion.usuarioId) ?? null) : null,
+    decididoVia: aprobacion ? (aprobacion.via ?? "app") : null,
   }
 }
 

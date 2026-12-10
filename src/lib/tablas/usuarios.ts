@@ -9,7 +9,12 @@ export type Usuario = {
   rol: string
   /** Qué puede aprobar, en palabras. La regla de verdad está en src/lib/reglas.ts. */
   aprueba: string
+  /** A qué celular se le escribe por WhatsApp (solo dígitos, con indicativo). null = sin celular. */
+  celular?: string | null
 }
+
+/** Andrés Molina: a quien se le escribe por WhatsApp para aprobar (usuarios.id). */
+export const USUARIO_ANDRES = "U-03"
 
 /** Quien usa el prototipo. No hay inicio de sesión: siempre es Sandra. */
 export const USUARIO_ACTUAL = "U-01"

@@ -186,7 +186,8 @@ function QueHacer({
       <Caja>
         <p className="font-medium">✓ Aprobado. Entró a la cola de alistamiento de {pedido.sede}.</p>
         <p className="text-xs text-muted-foreground">
-          <QuienDecide decide="regla" conPalabra={false} /> Lo dice «Cola de alistamiento en bodega». Aprobó: {pedido.decididoPor?.nombre ?? "—"}.
+          <QuienDecide decide="regla" conPalabra={false} /> Lo dice «Cola de alistamiento en bodega». Aprobó: {pedido.decididoPor?.nombre ?? "—"}
+          {pedido.decididoVia === "whatsapp" ? ", por WhatsApp" : ""}.
         </p>
         <Pendiente>fecha comprometida: los datos de ejemplo no traen la fecha del pedido.</Pendiente>
       </Caja>
@@ -197,6 +198,12 @@ function QueHacer({
     return (
       <Caja>
         <p className="font-medium">✕ Rechazado. Salió del tablero.</p>
+        {pedido.decididoPor && (
+          <p className="text-xs text-muted-foreground">
+            Rechazó: {pedido.decididoPor.nombre}
+            {pedido.decididoVia === "whatsapp" ? ", por WhatsApp" : ""}.
+          </p>
+        )}
         <Pendiente>qué pasa después de un rechazo no está escrito.</Pendiente>
       </Caja>
     )
@@ -236,15 +243,47 @@ function QueHacer({
   }
   if (responsable === "andres") {
     pasos.push(
-      <Paso key="andres" n={pasos.length + 1}>
-        Esperar: lo aprueba o rechaza Andrés Molina. Sandra no puede aprobar por él.
-      </Paso>,
+      <div key="andres" className="space-y-2">
+        <Paso n={pasos.length + 1}>
+          Esperar: lo aprueba o rechaza Andrés Molina. Sandra no puede aprobar por él.
+        </Paso>
+        <PedirPorWhatsapp pedidoId={pedido.id} />
+      </div>,
     )
   } else {
     pasos.push(<Decidir key="decidir" n={pasos.length + 1} pedido={pedido} onDecidir={onDecidir} />)
   }
 
   return <Caja>{pasos}</Caja>
+}
+
+/** Le pide la decisión a Andrés por WhatsApp. La manda el programa de WhatsApp; la respuesta llega sola al tablero. */
+function PedirPorWhatsapp({ pedidoId }: { pedidoId: string }) {
+  const acciones = useAcciones()
+  const [estado, setEstado] = useState<{ tipo: "listo" | "enviando" | "ok" | "error"; mensaje?: string }>({ tipo: "listo" })
+
+  const pedir = () => {
+    setEstado({ tipo: "enviando" })
+    acciones.avisarAndres(pedidoId).then((r) => setEstado(r.ok ? { tipo: "ok" } : { tipo: "error", mensaje: r.mensaje }))
+  }
+
+  return (
+    <div className="space-y-1 pl-7">
+      <Button size="sm" variant="outline" onClick={pedir} disabled={estado.tipo === "enviando"}>
+        Pedirle la decisión a Andrés por WhatsApp
+      </Button>
+      <p className="text-xs text-muted-foreground" aria-live="polite">
+        {estado.tipo === "enviando" && "Dejando el mensaje…"}
+        {estado.tipo === "ok" && (
+          <>
+            ✓ Mensaje en camino. Cuando Andrés responda, el pedido cambia solo. Ver <Link href="/whatsapp" className="underline">WhatsApp</Link>.
+          </>
+        )}
+        {estado.tipo === "error" && estado.mensaje}
+        {estado.tipo === "listo" && "Le llega la ficha con el cupo; responde 1 para aprobar o 2 para rechazar."}
+      </p>
+    </div>
+  )
 }
 
 function Decidir({ n, pedido, onDecidir }: { n: number; pedido: PedidoCompleto; onDecidir: (d: Decision) => void }) {

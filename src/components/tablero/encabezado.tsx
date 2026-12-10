@@ -12,6 +12,7 @@ const MENU = [
   { href: "/", texto: "Tablero" },
   { href: "/datos", texto: "Datos" },
   { href: "/reglas", texto: "Reglas" },
+  { href: "/whatsapp", texto: "WhatsApp" },
 ] as const
 
 export function Encabezado() {

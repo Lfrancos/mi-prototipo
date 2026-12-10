@@ -4,11 +4,34 @@
 
 import "server-only"
 
-import type { Aprobacion, Cliente, Decision, Pedido, Sede, Usuario } from "../tablas"
+import type { Aprobacion, Cliente, Decision, Pedido, Sede, Usuario, Via } from "../tablas"
+import type { Aviso, EstadoAviso, EstadoWhatsapp } from "../tablas/avisos"
 
 /* ---------- Cómo vienen las filas de la base ---------- */
 
-export type FilaUsuario = { id: string; nombre: string; iniciales: string | null; rol: string; aprueba: string | null }
+export type FilaUsuario = {
+  id: string
+  nombre: string
+  iniciales: string | null
+  rol: string
+  aprueba: string | null
+  celular?: string | null
+}
+
+export type FilaAviso = {
+  id: string
+  pedido_id: string
+  usuario_id: string
+  texto: string
+  estado: EstadoAviso
+  celular: string | null
+  wa_id: string | null
+  detalle: string | null
+  creado: string
+  enviado: string | null
+}
+
+export type FilaWhatsappEstado = { id: number; conectado: boolean; numero: string | null; latido: string | null }
 
 export type FilaCliente = {
   id: string
@@ -30,7 +53,14 @@ export type FilaPedido = {
   origen: "prototipo" | null
 }
 
-export type FilaAprobacion = { id: string; pedido_id: string; usuario_id: string; decision: Decision; fecha: string }
+export type FilaAprobacion = {
+  id: string
+  pedido_id: string
+  usuario_id: string
+  decision: Decision
+  fecha: string
+  via?: Via | null
+}
 
 // numeric de PostgreSQL puede llegar como texto: se pasa a número.
 const num = (v: number | string) => Number(v)
@@ -45,6 +75,7 @@ export const desdeBase = {
     iniciales: f.iniciales ?? "",
     rol: f.rol,
     aprueba: f.aprueba ?? "",
+    celular: f.celular ?? null,
   }),
   cliente: (f: FilaCliente): Cliente => ({
     id: f.id,
@@ -70,6 +101,24 @@ export const desdeBase = {
     usuarioId: f.usuario_id,
     decision: f.decision,
     fecha: f.fecha,
+    via: f.via ?? "app",
+  }),
+  aviso: (f: FilaAviso): Aviso => ({
+    id: f.id,
+    pedidoId: f.pedido_id,
+    usuarioId: f.usuario_id,
+    texto: f.texto,
+    estado: f.estado,
+    celular: f.celular,
+    waId: f.wa_id,
+    detalle: f.detalle,
+    creado: f.creado,
+    enviado: f.enviado,
+  }),
+  whatsappEstado: (f: FilaWhatsappEstado | null): EstadoWhatsapp => ({
+    conectado: f?.conectado ?? false,
+    numero: f?.numero ?? null,
+    latido: f?.latido ?? null,
   }),
 }
 
@@ -93,11 +142,28 @@ export const haciaBase = {
     origen: p.origen ?? null,
   }),
   /** Sin fecha: la pone la base. */
-  aprobacionNueva: (a: Pick<Aprobacion, "pedidoId" | "usuarioId" | "decision">) => ({
+  aprobacionNueva: (a: Pick<Aprobacion, "pedidoId" | "usuarioId" | "decision" | "via">) => ({
     pedido_id: a.pedidoId,
     usuario_id: a.usuarioId,
     decision: a.decision,
+    via: a.via ?? "app",
   }),
   carteraVencida: (v: boolean) => ({ cartera_vencida: v }),
   mensajeEnviado: (v: boolean) => ({ mensaje_enviado: v }),
+  celular: (c: string | null) => ({ celular: c }),
+  /** Sin id ni fecha: los pone la base. Nace «pendiente». */
+  avisoNuevo: (a: Pick<Aviso, "pedidoId" | "usuarioId" | "texto">) => ({
+    pedido_id: a.pedidoId,
+    usuario_id: a.usuarioId,
+    texto: a.texto,
+  }),
+  avisoEnviado: (a: { celular: string; waId: string | null }) => ({
+    estado: "enviado" as const,
+    celular: a.celular,
+    wa_id: a.waId,
+    enviado: new Date().toISOString(),
+    detalle: null,
+  }),
+  avisoFallo: (detalle: string) => ({ estado: "fallo" as const, detalle }),
+  whatsappEstado: (e: EstadoWhatsapp) => ({ id: 1, conectado: e.conectado, numero: e.numero, latido: e.latido }),
 }
