@@ -8,7 +8,7 @@ Un prototipo de curso: el tablero de aprobación de crédito de Ferremax S.A.S.,
 
 También es material de clase: los estudiantes hacen su copia del repositorio y parten de una etiqueta fija (`sesion-1`: sin base de datos; `sesion-2`: con base de datos). Fuente: [README.md](../README.md), [GUIA-SESION.md](../GUIA-SESION.md).
 
-Todos los datos son inventados y se marcan en pantalla como «datos de ejemplo». Son 13 clientes y 13 pedidos, los 13 registros de BRIEF sección 6. El número 13 (E-013, Minera Ejemplo M, 80 horas) existe para que la marca de 3 días tenga siempre un ejemplo; entra a la base con un archivo aparte que el dueño aplica a mano ([guía](../supabase/guia-aplicar-003.md)). Mientras no lo aplique, la base y el sitio traen 12 clientes y 12 pedidos y ninguna tarjeta sale resaltada.
+Todos los datos son inventados y se marcan en pantalla como «datos de ejemplo». Son 13 clientes y 13 pedidos, los 13 registros de BRIEF sección 6. El número 13 (E-013, Minera Ejemplo M, 80 horas) existe para que la marca de 3 días tenga siempre un ejemplo; entra a la base con un archivo aparte que el dueño aplica a mano ([guía](../supabase/guia-aplicar-003.md)). Mientras no lo aplique, la base y el sitio traen 12 clientes y 12 pedidos de ejemplo y ninguno de ellos sale resaltado (un pedido creado desde el prototipo con 72 horas o más sí sale resaltado, con o sin ese archivo).
 
 ## Las pantallas
 

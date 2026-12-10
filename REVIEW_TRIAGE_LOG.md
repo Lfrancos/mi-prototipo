@@ -119,3 +119,25 @@ Revisor del plan: ningún Must-fix; 9 puntos bajos. Revisor de estándares: ning
 | 2026-12-09 | Estándares T3.2: `context/project-overview.md:11`. | El mismo punto que Plan S1.2; séptima fila de «Implemented». |
 | 2026-12-09 | Estándares T3.6: cómo reconocer el proyecto. | El mismo punto que Plan S4.1; cuarta fila de «Implemented». |
 | 2026-12-09 | Estándares T3.1: el enlace a `GUIA-SESION.md`. | El mismo punto que Plan S4.3; sexta fila de «Implemented». |
+
+## Review — `feat/dias-esperando` / 2026-12-09 / round 2 of the review loop on Días esperando Phase 3, diff `cfccb75...22fffec`
+
+Se revisó solo el commit de la ronda 1. Revisor del plan: ningún Must-fix; 3 puntos bajos. Revisor de estándares: ninguna regla rota y ningún error en el SQL nuevo; 3 puntos de criterio, todos bajos. Ningún Must-fix en total. Los arreglos de esta ronda son documentos y un comentario: **ninguna instrucción SQL cambió** (en `supabase/migrations/003_ejemplo_e_013.sql` solo el comentario de encabezado de la sección 1) y bajo `src/` no cambió nada, así que el ciclo termina aquí, en 2 rondas. El informe de `verify` de la fase 3 sigue viejo para AC-9 desde la ronda 1: `verify` corre de nuevo antes de publicar. Nada estacionado.
+
+### Implemented
+| Date | Item | Change | Commit |
+|------|------|--------|--------|
+| 2026-12-09 | Plan F1 (Should-fix, documento): `docs/plans/dias-esperando.md:171` tenía AC-9 marcado mientras la línea 3 decía que el informe de `verify` quedó viejo para AC-9. | AC-9 queda sin marcar, con la razón, hasta que `verify` corra de nuevo. | commit de la ronda 2 («Revisión: ronda 2 de «Días esperando» fase 3») |
+| 2026-12-09 | Plan F3 y Estándares J2 (Should-fix, documento): el paso 3 de la guía (`supabase/guia-aplicar-003.md:28`) no decía qué hacer si la tabla de pedidos del proyecto correcto termina en otro código (alguien creó una solicitud desde el sitio), y «elige el otro» suponía que hay solo dos proyectos. | El paso 3 reconoce el proyecto por las cuatro tablas; E-012 (o E-013) es «lo normal»; si termina en otro código, se sigue igual, porque el archivo se detiene solo si el código está ocupado (fila «ALTO» de la tabla de la guía); si no están las cuatro tablas, se vuelve a la lista de proyectos hasta encontrar el que las tiene. | mismo commit |
+| 2026-12-09 | Estándares J1 (Should-fix, solo comentario): el encabezado de la sección 1 de la 003 (`:15`, `:17-18`) decía «o queda todo, o nada» y «un bloque «do» se guarda completo o no se guarda» también para los contadores; un contador que avanzó no se devuelve (lo dice el propio archivo en 1e). Sin efecto en el resultado: nada puede fallar después del primer `setval`. | El encabezado dice las dos cosas por separado: las filas quedan las dos o ninguna; los contadores son lo único que no se devuelve y por eso van de últimos. Solo comentarios: `git diff` del archivo, sin las líneas que empiezan por `--`, sale vacío. | mismo commit |
+| 2026-12-09 | Estándares J3 (Should-fix, documento): `context/project-overview.md:11` decía que sin la 003 «ninguna tarjeta sale resaltada»; `context/architecture.md:55` dice que un pedido creado desde el prototipo con 72 horas o más sale resaltado igual. | `context/project-overview.md` dice que ninguno de los 12 pedidos de ejemplo sale resaltado, y que uno creado desde el prototipo con 72 horas o más sí. | mismo commit |
+
+### Declined (won't implement)
+| Date | Item | Reason |
+|------|------|--------|
+| 2026-12-09 | Plan F2 (Acceptable-as-is): la segunda revisión dentro del bloque (`003_ejemplo_e_013.sql`, 1d), leída al pie de la letra contra el alto «cualquier cosa en `supabase/migrations/` que no sea agregar esas dos filas y avanzar los contadores», no es ninguna de las dos. | Solo lee y no puede dejar nada escrito: si se dispara, el bloque entero se deshace y los contadores no se han tocado. Sirve a la Decisión 8 («correrlo dos veces no duplica», nada a medias) y devuelve a Lorenzo la pregunta de qué código usa el ejemplo, que es justo el primer alto del plan. La misma razón que la primera revisión (ronda 1, Plan S2.1). Los dos revisores encontraron el SQL correcto; quitarla volvería a abrir el hueco de Estándares T2.2 de la ronda 1. |
+
+### Repeated / already-addressed findings
+| Date | Item | Where it was settled |
+|------|------|----------------------|
+| 2026-12-09 | Estándares J2: el paréntesis «(o en E-013…)» del paso 3 de la guía supone que nadie creó un pedido desde el sitio. | El mismo punto que Plan F3; segunda fila de «Implemented» de esta ronda. |

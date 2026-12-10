@@ -12,12 +12,14 @@
 -- Aprobado en docs/plans/dias-esperando.md, Decisiones 7, 8 y 9 (2026-12-09).
 
 -- ─────────────────────────────────────────────────────────────
--- 1. Las dos filas y los contadores, juntos: o queda todo, o nada
+-- 1. Las dos filas juntas (o quedan las dos, o ninguna) y, de últimos, los contadores
 -- ─────────────────────────────────────────────────────────────
--- Va todo en un solo bloque para que, si algo falla, no quede nada a medias
--- (un bloque «do» se guarda completo o no se guarda). Los contadores van dentro
--- del mismo bloque y de últimos: así solo se mueven cuando las dos filas ya
--- quedaron bien, aunque alguien corra el archivo por pedazos y no de una vez.
+-- Va todo en un solo bloque para que, si algo falla, no quede ninguna fila a medias
+-- (las filas de un bloque «do» se guardan todas o no se guarda ninguna). Los
+-- contadores son lo único que no se devuelve: uno que avanzó se queda avanzado.
+-- Por eso van dentro del mismo bloque y de últimos: solo se mueven cuando las dos
+-- filas ya quedaron bien y ya nada puede detener el bloque, aunque alguien corra
+-- el archivo por pedazos y no de una vez.
 
 do $$
 begin

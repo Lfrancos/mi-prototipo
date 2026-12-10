@@ -39,7 +39,7 @@ owner.
 
 | # | Plan | State | Next step |
 |---|------|-------|-----------|
-| 1 | [Días esperando](dias-esperando.md) | 🚧 Fase 3 de 3 en revisión 2026-12-09: la ronda 1 cambió el SQL de la migración 003, así que el informe de verify quedó viejo para AC-9 (las fases 1 y 2 salieron en los PR #5 y #6). AC-3 sin ver en una tarjeta hasta que Lorenzo aplique la migración 003, aceptado en la Decisión 8 | Review Phase 3, round 2; then verify Phase 3 again |
+| 1 | [Días esperando](dias-esperando.md) | 🚧 Fase 3 de 3, revisión terminada 2026-12-09 (2 rondas, ningún Must-fix abierto): la ronda 1 cambió el SQL de la migración 003, así que el informe de verify quedó viejo para AC-9 y falta correrlo de nuevo (las fases 1 y 2 salieron en los PR #5 y #6). AC-3 sin ver en una tarjeta hasta que Lorenzo aplique la migración 003, aceptado en la Decisión 8 | Verify Phase 3 again; then ship |
 
 ## To try
 
