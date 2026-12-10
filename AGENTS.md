@@ -46,7 +46,7 @@ Prototipo de un curso: el tablero de aprobación de crédito de Ferremax (empres
 
 - Vercel, proyecto `mi-prototipo`, conectado al repositorio de GitHub. Cada push a `main` compila y publica en https://mi-prototipo.vercel.app. No hay `vercel.json` ni CI propio (`.github/` no existe). `main` no tiene protección.
 - Las dos variables de la base están en Vercel desde el 2026-12-09 (las agregó el dueño). Antes de eso toda compilación fallaba: `npm run build` lee la base al compilar. `SUPABASE_SECRET_KEY` está solo en producción: las vistas previas de Vercel (una por PR) no la tienen y su compilación falla. Esa revisión en rojo no dice nada del cambio; no la tomes como puerta hasta que exista una base de prueba para las vistas previas.
-- Solo se encontró una base de datos (la de `.env.local`). No hay base de prueba, ni script de datos de prueba aparte de las migraciones 001 (12 clientes y 12 pedidos de ejemplo) y 003 (el ejemplo 13: C-013 y E-013). La 003 la aplica el dueño a mano (`supabase/guia-aplicar-003.md`); si está aplicada o no solo se ve en la base (leyendo `/datos`).
+- Solo se encontró una base de datos (la de `.env.local`). No hay base de prueba, ni script de datos de prueba aparte de las migraciones 001 (12 clientes y 12 pedidos de ejemplo) y 003 (el ejemplo 13: C-013 y E-013). La 003 está aplicada en la base real desde el 2026-12-10 (13 clientes y 13 pedidos de ejemplo); la guía para aplicarla a mano en otra base es `supabase/guia-aplicar-003.md`. Si un archivo está aplicado o no solo se ve en la base (leyendo `/datos`).
 - Las etiquetas `sesion-1` y `sesion-2` son el punto de partida de los estudiantes (README). No se mueven ni se borran.
 
 ## Zonas sensibles
