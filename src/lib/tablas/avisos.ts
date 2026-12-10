@@ -22,6 +22,9 @@ export type Aviso = {
   detalle: string | null
   creado: string
   enviado: string | null
+  /** Lo último que respondió Andrés a este aviso. null = todavía nada. */
+  respuesta: string | null
+  respondido: string | null
 }
 
 /** El último latido del programa de WhatsApp. */

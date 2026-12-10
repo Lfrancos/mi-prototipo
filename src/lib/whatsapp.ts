@@ -6,7 +6,7 @@
 
 import { textoEspera } from "./espera"
 import { cifra } from "./reglas"
-import type { Decision } from "./tablas"
+import type { Aviso, Decision } from "./tablas"
 import type { Tarjeta } from "./tablero"
 
 /* ---------- El celular ---------- */
@@ -111,4 +111,25 @@ export const LATIDO_MS = 30_000
 /** El programa está prendido (corriendo en el computador) si su último latido es reciente (dos latidos y medio). */
 export function programaPrendido(e: { latido: string | null }, ahora: number = Date.now()): boolean {
   return e.latido !== null && ahora - Date.parse(e.latido) < LATIDO_MS * 2.5
+}
+
+/* ---------- Lo que se ve en la tarjeta y en el detalle ---------- */
+
+/** Los avisos de un pedido, del más viejo al más nuevo, y el último. */
+export function avisosDelPedido(avisos: Aviso[] | undefined, pedidoId: string): { todos: Aviso[]; ultimo: Aviso | null } {
+  const todos = (avisos ?? []).filter((a) => a.pedidoId === pedidoId).sort((a, b) => a.creado.localeCompare(b.creado))
+  return { todos, ultimo: todos.at(-1) ?? null }
+}
+
+/** La línea de WhatsApp de la tarjeta, según el último aviso. null = nunca se le escribió. */
+export function lineaWhatsapp(ultimo: Aviso | null): { simbolo: string; texto: string; tono: "ok" | "aviso" | "vencido" } | null {
+  if (!ultimo) return null
+  if (ultimo.estado === "pendiente") return { simbolo: "…", texto: "WhatsApp a Andrés en camino", tono: "aviso" }
+  if (ultimo.estado === "fallo") return { simbolo: "!", texto: "El WhatsApp no salió", tono: "vencido" }
+  return { simbolo: "✓", texto: `WhatsApp enviado a Andrés · ${hora(ultimo.enviado ?? ultimo.creado)}`, tono: "ok" }
+}
+
+/** «4:52 p. m.», en hora de Colombia. Igual en el servidor y en el navegador. */
+export function hora(iso: string): string {
+  return new Date(iso).toLocaleTimeString("es-CO", { timeZone: "America/Bogota", hour: "numeric", minute: "2-digit" })
 }

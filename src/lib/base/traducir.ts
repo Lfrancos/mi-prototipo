@@ -29,6 +29,8 @@ export type FilaAviso = {
   detalle: string | null
   creado: string
   enviado: string | null
+  respuesta?: string | null
+  respondido?: string | null
 }
 
 export type FilaWhatsappEstado = {
@@ -121,6 +123,8 @@ export const desdeBase = {
     detalle: f.detalle,
     creado: f.creado,
     enviado: f.enviado,
+    respuesta: f.respuesta ?? null,
+    respondido: f.respondido ?? null,
   }),
   whatsappEstado: (f: FilaWhatsappEstado | null): EstadoWhatsapp => ({
     conectado: f?.conectado ?? false,
@@ -174,6 +178,8 @@ export const haciaBase = {
     detalle: null,
   }),
   avisoFallo: (detalle: string) => ({ estado: "fallo" as const, detalle }),
+  /** Lo que respondió Andrés. La hora es la del programa al recibirlo. */
+  avisoRespuesta: (texto: string) => ({ respuesta: texto, respondido: new Date().toISOString() }),
   /** Lo escribe el programa. No toca la orden: esa la pone la pantalla. */
   whatsappEstado: (e: Omit<EstadoWhatsapp, "orden">) => ({ id: 1, conectado: e.conectado, numero: e.numero, latido: e.latido, qr: e.qr }),
   /** Lo escribe la pantalla (Conectar / Desconectar), o el programa al cumplirla (null). */

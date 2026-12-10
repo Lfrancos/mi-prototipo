@@ -3,7 +3,8 @@ import { describe, it } from "node:test"
 
 import { registrosDelBrief } from "./registros-del-brief"
 import { tarjetaDe } from "./tablero"
-import { interpretarRespuesta, normalizarCelular, sePuedePedirAAndres, textoAviso } from "./whatsapp"
+import type { Aviso } from "./tablas"
+import { avisosDelPedido, interpretarRespuesta, lineaWhatsapp, normalizarCelular, sePuedePedirAAndres, textoAviso } from "./whatsapp"
 
 const tarjeta = (id: string) => tarjetaDe(registrosDelBrief().find((p) => p.id === id)!)
 
@@ -65,5 +66,36 @@ describe("textoAviso", () => {
     assert.match(texto, /Con este pedido se pasa del cupo por COP 2,0 M/)
     assert.match(texto, /se pasa del cupo/)
     assert.match(texto, /\*1\* para aprobar/)
+  })
+})
+
+describe("lineaWhatsapp", () => {
+  const aviso = (cambios: Partial<Aviso>): Aviso => ({
+    id: "W-001",
+    pedidoId: "E-014",
+    usuarioId: "U-03",
+    texto: "…",
+    estado: "pendiente",
+    celular: null,
+    waId: null,
+    detalle: null,
+    creado: "2026-12-10T21:50:00.000Z",
+    enviado: null,
+    respuesta: null,
+    respondido: null,
+    ...cambios,
+  })
+
+  it("dice si va en camino, si salió (con la hora de Colombia) o si falló", () => {
+    assert.equal(lineaWhatsapp(null), null)
+    assert.equal(lineaWhatsapp(aviso({}))?.texto, "WhatsApp a Andrés en camino")
+    assert.match(lineaWhatsapp(aviso({ estado: "enviado", enviado: "2026-12-10T21:52:00.000Z" }))?.texto ?? "", /enviado a Andrés · 4:52/)
+    assert.equal(lineaWhatsapp(aviso({ estado: "fallo" }))?.tono, "vencido")
+  })
+
+  it("avisosDelPedido toma solo los de ese pedido y el último", () => {
+    const r = avisosDelPedido([aviso({ id: "W-2", creado: "2026-12-10T22:00:00Z" }), aviso({ id: "W-1" }), aviso({ id: "W-3", pedidoId: "E-001" })], "E-014")
+    assert.deepEqual(r.todos.map((a) => a.id), ["W-1", "W-2"])
+    assert.equal(r.ultimo?.id, "W-2")
   })
 })

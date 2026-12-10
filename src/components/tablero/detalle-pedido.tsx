@@ -12,11 +12,12 @@ import { Textarea } from "@/components/ui/textarea"
 import { textoBorrador } from "@/lib/borrador"
 import { textoEspera } from "@/lib/espera"
 import { millones } from "@/lib/formato"
-import { useAcciones } from "@/lib/memoria"
+import { useAcciones, useTablas } from "@/lib/memoria"
 import { hayQueEscribir, hayQueLlamar } from "@/lib/reglas"
 import type { Decision, PedidoCompleto } from "@/lib/tablas"
 import { COLUMNAS, RESPONSABLES, tarjetaDe, type Tarjeta } from "@/lib/tablero"
 import { cn } from "@/lib/utils"
+import { avisosDelPedido, celularParaVer, hora } from "@/lib/whatsapp"
 
 import { Avatares, EtiquetaEstado, Pendiente, QuienDecide } from "./marcas"
 
@@ -98,6 +99,8 @@ export function DetallePedido({ pedido, Titulo = "h1" }: { pedido: PedidoComplet
           guardando={guardandoPedido}
         />
       </Seccion>
+
+      <HistorialWhatsapp pedido={pedido} />
 
       {/* 4. Por qué */}
       <Seccion titulo={t.columna === "falta-dato" ? "Por qué está detenido" : "Por qué le toca a quien le toca"}>
@@ -373,6 +376,59 @@ function Borrador({
 }
 
 /* ---------- piezas de maquetación ---------- */
+
+/** El historial del WhatsApp: el mensaje que salió, lo que respondió Andrés y lo que quedó guardado, con la hora. */
+function HistorialWhatsapp({ pedido }: { pedido: PedidoCompleto }) {
+  const tablas = useTablas()
+  const { todos } = avisosDelPedido(tablas.avisos, pedido.id)
+  if (todos.length === 0) return null
+  const decision = pedido.decididoVia === "whatsapp" ? tablas.aprobaciones.find((a) => a.pedidoId === pedido.id) : undefined
+
+  return (
+    <Seccion titulo="Historial de WhatsApp">
+      <ol className="space-y-2 rounded-[4px] border bg-[#EFEAE2] p-3 text-sm">
+        {todos.map((a) => (
+          <li key={a.id} className="space-y-2">
+            <Burbuja lado="sale" quien={`Ferremax → Andrés${a.celular ? ` (${celularParaVer(a.celular)})` : ""}`} cuando={a.enviado ?? a.creado}>
+              <p className="whitespace-pre-wrap">{a.texto.replace(/\*/g, "").replace(/_/g, "")}</p>
+              <p className="mt-1 text-[11px] text-muted-foreground">
+                {a.estado === "enviado" && "✓ Enviado"}
+                {a.estado === "pendiente" && "… En camino: sale cuando WhatsApp esté conectado"}
+                {a.estado === "fallo" && `! No salió: ${a.detalle ?? ""}`}
+              </p>
+            </Burbuja>
+            {a.respuesta && a.respondido && (
+              <Burbuja lado="entra" quien="Andrés Molina" cuando={a.respondido}>
+                <p className="whitespace-pre-wrap">{a.respuesta}</p>
+              </Burbuja>
+            )}
+          </li>
+        ))}
+        {decision && (
+          <li className="pt-1 text-center text-xs font-medium">
+            <span className={cn("rounded-[4px] px-2 py-1", decision.decision === "aprobado" ? "bg-aprobado-fondo text-aprobado" : "bg-card")}>
+              {decision.decision === "aprobado" ? "✓ Aprobado" : "✕ Rechazado"} por {pedido.decididoPor?.nombre ?? "Andrés Molina"} por WhatsApp · {hora(decision.fecha)}
+            </span>
+          </li>
+        )}
+      </ol>
+    </Seccion>
+  )
+}
+
+function Burbuja({ lado, quien, cuando, children }: { lado: "sale" | "entra"; quien: string; cuando: string; children: React.ReactNode }) {
+  return (
+    <div className={cn("flex", lado === "entra" && "justify-end")}>
+      <div className={cn("max-w-[85%] rounded-[4px] px-3 py-2 shadow-xs", lado === "sale" ? "bg-card" : "bg-[#D9FDD3]")}>
+        <p className="mb-1 flex justify-between gap-3 text-[11px] font-medium text-muted-foreground">
+          <span>{quien}</span>
+          <span className="font-mono">{hora(cuando)}</span>
+        </p>
+        {children}
+      </div>
+    </div>
+  )
+}
 
 function Seccion({ titulo, children }: { titulo: string; children: React.ReactNode }) {
   return (

@@ -8,9 +8,10 @@
 import type { Aprobacion, Decision, Via } from "./aprobaciones"
 import type { Cliente } from "./clientes"
 import type { Pedido, Sede } from "./pedidos"
+import type { Aviso } from "./avisos"
 import type { Usuario } from "./usuarios"
 
-export type { Aprobacion, Cliente, Decision, Pedido, Sede, Usuario, Via }
+export type { Aprobacion, Aviso, Cliente, Decision, Pedido, Sede, Usuario, Via }
 export { SEDES } from "./pedidos"
 export { USUARIO_ACTUAL, USUARIO_ANDRES } from "./usuarios"
 
@@ -19,6 +20,8 @@ export type Tablas = {
   clientes: Cliente[]
   pedidos: Pedido[]
   aprobaciones: Aprobacion[]
+  /** Los mensajes de WhatsApp (avisos). Ausente = ninguno: el tablero no depende de ellos. */
+  avisos?: Aviso[]
 }
 
 /** Un pedido con los datos de su cliente y su aprobación: lo que necesitan las reglas y la pantalla. */

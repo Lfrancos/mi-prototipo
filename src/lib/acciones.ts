@@ -1,7 +1,7 @@
 "use server"
 
 // Las acciones que escriben en la base de datos (Server Actions: corren en el servidor).
-// Las 4 del tablero, más las 4 de WhatsApp (avisarAndres, guardarCelularAndres, ordenarWhatsapp, prenderWhatsapp).
+// Las 4 del tablero, más las de WhatsApp (avisarAndres, guardarCelularAndres, ordenarWhatsapp, prenderWhatsapp, crearPedidoRapido).
 // La decisión que llega por WhatsApp la escribe el programa de whatsapp/, no la app (D-003).
 // Cada una devuelve { ok: true } o { ok: false, mensaje } con un texto claro para la persona,
 // y limpia la caché «tablas» para que todas las pantallas vean el dato nuevo.
@@ -227,5 +227,34 @@ export async function prenderWhatsapp(): Promise<Resultado> {
     if (programaPrendido(estado)) return { ok: true } // ya estaba prendido
     prenderPrograma()
     return { ok: true }
+  })
+}
+
+/** El valor del pedido rápido, en millones: pasa el tope de 20, así le toca a Andrés por monto. */
+const VALOR_PEDIDO_RAPIDO = 25
+
+/**
+ * Botón «Pedido rápido para Andrés» (para la demostración): crea un pedido de COP 25 millones para el
+ * cliente de ejemplo con más cupo libre y todos sus datos. Le toca a Andrés solo por el monto, y el WhatsApp
+ * sale solo (crearPedido deja el aviso). Es un pedido de ejemplo, marcado «creado en el prototipo».
+ */
+export async function crearPedidoRapido(): Promise<Resultado<{ pedidoId: string }>> {
+  return seguro<{ pedidoId: string }>(async () => {
+    const tablas = await leerTablasSinCache()
+    const libre = (c: (typeof tablas.clientes)[number]) => {
+      const pedidos = tablas.pedidos.filter((p) => p.clienteId === c.id)
+      const otro = pedidos[0] ? completar(pedidos[0], tablas).otrosAbiertos + pedidos[0].valor : c.abiertosFuera
+      return (c.cupo ?? 0) - otro
+    }
+    const cliente = tablas.clientes
+      .filter((c) => c.cupo !== null && c.tieneNit && c.plazoDias !== null && !c.carteraVencida)
+      .sort((a, b) => libre(b) - libre(a))[0]
+    if (!cliente) return { ok: false, mensaje: "No hay un cliente de ejemplo con cupo, NIT y plazo para el pedido rápido." }
+    const sede = tablas.pedidos.find((p) => p.clienteId === cliente.id)?.sede ?? "Bogotá"
+
+    return crearPedido({
+      cliente: null,
+      pedido: { clienteId: cliente.id, sede, valor: VALOR_PEDIDO_RAPIDO, horasEsperando: 0, mensajeEnviado: false, origen: "prototipo" },
+    })
   })
 }

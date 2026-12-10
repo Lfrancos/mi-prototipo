@@ -32,8 +32,9 @@ import {
   type Filtro,
   type Tarjeta,
 } from "@/lib/tablero"
-import { pedidosCompletos, SEDES } from "@/lib/tablas"
+import { pedidosCompletos, SEDES, type PedidoCompleto } from "@/lib/tablas"
 import { cn } from "@/lib/utils"
+import { avisosDelPedido, hora, lineaWhatsapp } from "@/lib/whatsapp"
 
 import { Avatar, Avatares, Chip, EtiquetaEstado, Leyenda, Pendiente, QuienDecide } from "./marcas"
 
@@ -104,6 +105,7 @@ export function Tablero({ filtro, creado = null }: { filtro: Filtro; creado?: st
         </div>
         <div className="flex items-center gap-4">
           <Leyenda />
+          <PedidoRapido onError={(texto) => setAviso({ tipo: "no", texto })} />
           <Button render={<Link href="/pedido/nuevo" scroll={false} />} nativeButton={false}>
             + Agregar pedido
           </Button>
@@ -193,6 +195,60 @@ export function Tablero({ filtro, creado = null }: { filtro: Filtro; creado?: st
         )}
       </div>
     </div>
+  )
+}
+
+/* ---------- Pedido rápido para Andrés (demostración del WhatsApp) ---------- */
+
+function PedidoRapido({ onError }: { onError: (texto: string) => void }) {
+  const router = useRouter()
+  const acciones = useAcciones()
+  const [creando, setCreando] = useState(false)
+
+  const crear = () => {
+    setCreando(true)
+    acciones.crearPedidoRapido().then((r) => {
+      setCreando(false)
+      if (r.ok) router.replace(`/?creado=${r.pedidoId}`, { scroll: false })
+      else onError(r.mensaje)
+    })
+  }
+
+  return (
+    <Button variant="outline" onClick={crear} disabled={creando} title="Crea un pedido de ejemplo de COP 25 M: le toca a Andrés y le sale el WhatsApp">
+      {creando ? "Creando…" : "⚡ Pedido rápido para Andrés"}
+    </Button>
+  )
+}
+
+/* ---------- Línea de WhatsApp de la tarjeta ---------- */
+
+/** Si se le escribió a Andrés y cómo va; si ya decidió por WhatsApp, quién y a qué hora. */
+function LineaWhatsapp({ pedido }: { pedido: PedidoCompleto }) {
+  const tablas = useTablas()
+  if (pedido.decision && pedido.decididoVia === "whatsapp") {
+    const fecha = tablas.aprobaciones.find((a) => a.pedidoId === pedido.id)?.fecha
+    return (
+      <p className={cn("text-xs font-medium", pedido.decision === "aprobado" ? "text-aprobado" : "text-foreground")}>
+        {pedido.decision === "aprobado" ? "✓ Aprobó" : "✕ Rechazó"} {pedido.decididoPor?.nombre ?? "Andrés"} por WhatsApp
+        {fecha ? ` · ${hora(fecha)}` : ""}
+      </p>
+    )
+  }
+  const linea = lineaWhatsapp(avisosDelPedido(tablas.avisos, pedido.id).ultimo)
+  if (!linea || pedido.decision) return null
+  return (
+    <p
+      className={cn(
+        "text-xs font-medium",
+        linea.tono === "ok" && "text-aprobado",
+        linea.tono === "aviso" && "text-aviso",
+        linea.tono === "vencido" && "text-vencido",
+      )}
+    >
+      {linea.simbolo} {linea.texto}
+      {linea.tono === "ok" && <span className="font-normal text-muted-foreground"> · esperando respuesta</span>}
+    </p>
   )
 }
 
@@ -443,6 +499,8 @@ function TarjetaPedido({
             {accion.texto}
           </p>
         )}
+
+        <LineaWhatsapp pedido={pedido} />
       </Link>
   )
 }

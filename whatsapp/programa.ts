@@ -145,6 +145,7 @@ async function enviarPendientes() {
       const fallo = async (detalle: string) => {
         await db.from("avisos").update(haciaBase.avisoFallo(detalle)).eq("id", a.id)
         log(`Aviso ${a.id} (${a.pedido_id}) no salió: ${detalle}`)
+        await refrescarApps()
       }
 
       const pedido = tablas.pedidos.find((p) => p.id === a.pedido_id)
@@ -173,6 +174,7 @@ async function enviarPendientes() {
       if (waId) propios.add(waId)
       await db.from("avisos").update(haciaBase.avisoEnviado({ celular, waId })).eq("id", a.id)
       log(`Aviso ${a.id} (${a.pedido_id}) enviado.`)
+      await refrescarApps() // la tarjeta pasa a «✓ WhatsApp enviado a Andrés · hora»
       await esperar(ENTRE_ENVIOS_MS)
     }
   } catch (e) {
@@ -244,11 +246,28 @@ async function manejarMensaje(m: WAMessage) {
   const respuesta = interpretarRespuesta(texto)
   const pedidoId = await pedidoDeLaRespuesta(m, respuesta?.pedidoId ?? null, celular)
   if (!pedidoId) return // no hay nada esperando su respuesta: es una conversación normal
+  await guardarRespuesta(pedidoId, celular, texto)
   if (!respuesta) {
+    await refrescarApps()
     await contestar(m, NO_ENTENDI)
     return
   }
   await decidir(m, pedidoId, respuesta.decision)
+}
+
+/** Deja lo que respondió Andrés en el último aviso que le llegó de ese pedido: es el historial del detalle. */
+async function guardarRespuesta(pedidoId: string, celular: string, texto: string) {
+  const db = base()
+  const { data } = await db
+    .from("avisos")
+    .select("id")
+    .eq("pedido_id", pedidoId)
+    .eq("estado", "enviado")
+    .eq("celular", celular)
+    .order("enviado", { ascending: false })
+    .limit(1)
+    .maybeSingle()
+  if (data?.id) await db.from("avisos").update(haciaBase.avisoRespuesta(texto)).eq("id", data.id)
 }
 
 async function decidir(m: WAMessage, pedidoId: string, decision: Decision) {

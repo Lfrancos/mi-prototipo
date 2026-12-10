@@ -16,14 +16,15 @@ import {
   type FilaWhatsappEstado,
 } from "./traducir"
 
-/** Lee las 4 tablas directo de la base, sin caché. */
+/** Lee las 4 tablas del tablero, y los avisos de WhatsApp, directo de la base, sin caché. */
 export async function leerTablasSinCache(): Promise<Tablas> {
   const db = base()
-  const [usuarios, clientes, pedidos, aprobaciones] = await Promise.all([
+  const [usuarios, clientes, pedidos, aprobaciones, avisos] = await Promise.all([
     db.from("usuarios").select("*").order("id"),
     db.from("clientes").select("*").order("id"),
     db.from("pedidos").select("*").order("id"),
     db.from("aprobaciones").select("*").order("id"),
+    db.from("avisos").select("*").order("creado"),
   ])
   const error = usuarios.error ?? clientes.error ?? pedidos.error ?? aprobaciones.error
   if (error) throw new Error(`No se pudo leer la base de datos: ${error.message}`)
@@ -33,6 +34,8 @@ export async function leerTablasSinCache(): Promise<Tablas> {
     clientes: (clientes.data as FilaCliente[]).map(desdeBase.cliente),
     pedidos: (pedidos.data as FilaPedido[]).map(desdeBase.pedido),
     aprobaciones: (aprobaciones.data as FilaAprobacion[]).map(desdeBase.aprobacion),
+    // Si los avisos no se pueden leer, el tablero sigue: solo no muestra el WhatsApp.
+    avisos: avisos.error ? [] : (avisos.data as FilaAviso[]).map(desdeBase.aviso),
   }
 }
 

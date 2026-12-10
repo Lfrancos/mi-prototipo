@@ -153,5 +153,8 @@ export function useAcciones() {
 
     /** Prende el programa de WhatsApp en el computador (solo con la app local). */
     prenderWhatsapp: () => ejecutar(null, () => servidor.prenderWhatsapp()),
+
+    /** pedidos: crea de una un pedido de ejemplo que le toca a Andrés (y sale el WhatsApp). */
+    crearPedidoRapido: () => ejecutar(null, () => servidor.crearPedidoRapido()),
   }
 }

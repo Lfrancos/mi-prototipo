@@ -149,11 +149,11 @@ El archivo [004_whatsapp.sql](supabase/migrations/004_whatsapp.sql) suma lo nece
 | Dónde | Qué guarda | Quién lo escribe |
 |---|---|---|
 | **usuarios.celular** | A qué número se le escribe a esa persona (solo dígitos, con indicativo). Hoy solo se usa el de Andrés | `guardarCelularAndres`, desde la pantalla «WhatsApp» |
-| **avisos** (W-001…) | Cada mensaje que la app pide mandar: pedido, a quién, texto, estado (pendiente, enviado, fallo), a qué número salió y su id en WhatsApp | La app lo crea (`crearPedido`, `avisarAndres`); el programa de WhatsApp lo marca |
+| **avisos** (W-001…) | Cada mensaje que la app pide mandar: pedido, a quién, texto, estado (pendiente, enviado, fallo), a qué número salió, su id en WhatsApp y lo último que respondió Andrés con la hora (006) | La app lo crea (`crearPedido`, `avisarAndres`); el programa de WhatsApp lo marca |
 | **aprobaciones.via** | Por dónde llegó la decisión: `app` o `whatsapp`. Las anteriores quedaron en `app` | `decidir` (app) o el programa de WhatsApp (D-003) |
 | **whatsapp_estado** | Una sola fila: si el programa está conectado, desde qué número, su último latido, el QR mientras espera que lo escaneen (005) y la orden de la pantalla, «conectar» o «desconectar» (005) | El programa de WhatsApp; la orden, `ordenarWhatsapp` |
 
-Las tablas avisos y whatsapp_estado no entran al tablero: el tablero no depende de que un mensaje salga.
+Los avisos se leen junto con las 4 tablas (para la línea de WhatsApp de la tarjeta y el historial del detalle), pero el tablero no depende de ellos: si no se pueden leer, no se muestran. whatsapp_estado no entra al tablero.
 
 Ninguna acción borra nada, con una excepción: si `crearPedido` creó un cliente nuevo y el pedido no se pudo guardar, borra ese cliente recién creado para no dejarlo suelto (ver «Lo que falta»).
 

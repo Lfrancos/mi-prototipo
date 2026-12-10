@@ -25,6 +25,7 @@ guarda (en S09 se simulaba).
    por qué le toca y cuánto lleva.
 
 5. **Conectar desde la pantalla** (pedido el mismo día): botón «Conectar», el QR en la pantalla «WhatsApp», «✓ Conectado» y botón «Desconectar». Migración 005.
+6. **Para la demostración** (pedido el mismo día): botón «⚡ Pedido rápido para Andrés» que crea de una un pedido de ejemplo que le toca a él (y sale el WhatsApp); la tarjeta dice si el WhatsApp salió y a qué hora, y quién decidió por WhatsApp y a qué hora; el detalle trae el historial (el mensaje que salió y lo que respondió Andrés). Migración 006. También el botón «Prender WhatsApp» cuando el programa está apagado.
 
 ## Lo que Claude decidió (técnico, una línea cada una)
 
@@ -38,14 +39,17 @@ guarda (en S09 se simulaba).
 - El programa vuelve a leer la base y revisa las mismas reglas del tablero antes de guardar (`sePuedePedirAAndres`).
 - El tablero se refresca solo cada 4 s (`RefrescoSolo`), y el programa llama `/api/refrescar` para limpiar la caché.
 - El programa escribe en la base sin pasar por `src/lib/acciones.ts`: ver D-003.
+- Pedido rápido: COP 25 M (pasa el tope de 20 M; le toca a Andrés solo por monto), 0 horas, para el cliente de ejemplo con cupo, NIT y plazo que tenga más cupo libre.
+- «Prender WhatsApp» lanza el programa como proceso aparte desde la app local (`src/lib/programa-whatsapp.ts`); en Vercel no se puede y lo dice. El programa escribe en `.whatsapp.log`.
+- Los avisos viajan con las tablas del tablero (`Tablas.avisos`, misma caché); el programa llama `/api/refrescar` también al mandar o fallar un aviso.
 
 ## Cómo probarlo (Lorenzo)
 
 1. En la terminal: `npm run whatsapp` (el programa queda esperando).
 2. Abrir la app, menú «WhatsApp», pulsar «Conectar WhatsApp» y escanear el QR que aparece ahí (WhatsApp › Dispositivos vinculados › Vincular un dispositivo). Debe decir «✓ Conectado». Poner el celular de quien hace de Andrés. «Desconectar» desvincula el celular.
-3. «Agregar pedido» de más de COP 20 millones (o abrir E-013 y «Pedirle la decisión a Andrés por WhatsApp»).
+3. «⚡ Pedido rápido para Andrés» en el tablero (o «Agregar pedido» de más de COP 20 millones). La tarjeta dice «… WhatsApp a Andrés en camino» y luego «✓ WhatsApp enviado a Andrés · hora».
 4. Al celular de Andrés llega la ficha. Responder «1».
-5. En unos segundos la tarjeta pasa sola a «Aprobados» y el detalle dice «Aprobó: Andrés Molina, por WhatsApp».
+5. En unos segundos la tarjeta pasa sola a «Aprobados» con «✓ Aprobó Andrés Molina por WhatsApp · hora». El detalle trae el «Historial de WhatsApp».
 
 ## Fuera de este plan
 
